@@ -236,7 +236,7 @@ dialog .low { display: flex; justify-content: center; padding: 0 12px 28px; }
 
 function start(D, source) {
   'use strict';
-  var KEY = 'flameon-trainers-v1', MOST = 10;
+  var KEY = 'training-pages-v1', MOST = 10;
   function one(q, r) { return (r || document).querySelector(q); }
   function all(q, r) { return Array.prototype.slice.call((r || document).querySelectorAll(q)); }
   var stored = true, until = '', at = '', saidTimer;
@@ -595,7 +595,7 @@ function start(D, source) {
 
 (function () {
   'use strict';
-  var KEEP = 'flameon-trainers-key', box = document.getElementById('load');
+  var KEEP = 'training-pages-key', box = document.getElementById('load');
   function tell(title, words) {
     box.innerHTML = '';
     var h = document.createElement('h2'), p = document.createElement('p');
