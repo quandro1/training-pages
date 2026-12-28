@@ -159,8 +159,13 @@ input[aria-invalid=true] { border-color: var(--red); box-shadow: 0 0 0 1px var(-
 .list .ok { width: 22px; height: 22px; color: var(--ok); stroke-width: 2.6; }
 .list .was { color: var(--mid); }
 .dayhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.dayhead span { font-size: 15.5px; font-weight: 400; color: var(--mid); }
+.dayhead span { font-size: 15.5px; font-weight: 400; color: var(--mid); white-space: nowrap; }
 .dayhead.is span { color: var(--red); font-weight: 600; }
+.wk { margin-top: 14px; }
+.wk summary { font-size: 19px; }
+.wk summary span { display: block; font-size: 15.5px; font-weight: 400; color: var(--mid); }
+.wk .dayhead { margin-top: 16px; font-size: 18.5px; }
+.wk > div > .dayhead:first-child { margin-top: 4px; }
 
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -429,13 +434,18 @@ function start(D, source) {
     if (focus) { window.scrollTo(0, 0); var h = one('h2', el); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   function week() {
-    var now = today(), all3 = mine();
-    one('#mine').innerHTML = !S.who ? '<p class="under">First say who you are, under "Next step".</p>' : D.days.map(function (d) {
+    var now = today(), all3 = mine(), last = D.weeks.length - 1;
+    function count(list) { return list.filter(function (s) { return S.done[own(s.k)]; }).length + ' of ' + list.length + ' done'; }
+    function day(d) {
       var list = all3.filter(function (s) { return s.day === d.id; });
       if (!list.length) return '<h3 class="dayhead">' + d.name + '<span>' + ((D.off[S.who] || {})[d.id] || 'no step') + '</span></h3>';
-      var done = list.filter(function (s) { return S.done[own(s.k)]; }).length;
-      return '<h3 class="dayhead' + (d.id === now ? ' is' : '') + '">' + d.name + '<span>' + (d.id === now ? 'today, ' : '') + done + ' of ' + list.length + ' done</span></h3><ol class="list">' +
+      return '<h3 class="dayhead' + (d.id === now ? ' is' : '') + '">' + d.name + '<span>' + (d.id === now ? 'today, ' : '') + count(list) + '</span></h3><ol class="list">' +
         list.map(function (s) { return row(s, true); }).join('') + '</ol>';
+    }
+    one('#mine').innerHTML = !S.who ? '<p class="under">First say who you are, under "Next step".</p>' : D.weeks.map(function (w, i) {
+      var on = (now >= w.a || i === 0) && (now <= w.z || i === last), inside = function (id) { return id >= w.a && id <= w.z; };
+      return '<details class="wk"' + (on ? ' open' : '') + '><summary>' + w.n + '<span>' + count(all3.filter(function (s) { return inside(s.day); })) + '</span></summary><div>' +
+        D.days.filter(function (d) { return inside(d.id); }).map(day).join('') + '</div></details>';
     }).join('');
   }
   function view(id, focus) {
@@ -580,6 +590,7 @@ function start(D, source) {
     all('.fields input', el).forEach(function (i) { var v = S.text[k + ':' + i.dataset.f]; if (v) i.value = v; });
     all('.units input', el).forEach(function (i) { var h = S.held[el.dataset.day]; if (h && h[i.dataset.unit] === parseInt(i.value, 10)) i.checked = true; });
   });
+  all('.chips button').forEach(function (b) { if (b.dataset.from && today() >= b.dataset.from) b.dataset.set = b.dataset.later; });
   one('#keepall').hidden = !source.all;
   if (!canText) all('.text[data-how="send"]').forEach(function (b) { b.hidden = true; });
   else if (phone) all('.row').forEach(function (r) { var s = one('.text[data-how="send"]', r), c = one('.text[data-how="copy"]', r); if (s && c) { c.classList.remove('go'); s.classList.add('go'); } });
@@ -587,7 +598,7 @@ function start(D, source) {
   all('.share').forEach(function (b) { if (!shares) { b.dataset.label = b.dataset.save; b.textContent = b.dataset.save; } });
   all('.save').forEach(function (b) { b.hidden = !shares; });
   all('.one').forEach(function (b) { b.textContent = shares ? 'Share' : 'Save'; });
-  all('.sharehow').forEach(function (p) { p.textContent = shares ? D.how.phone : D.how.computer; });
+  all('.sharehow').forEach(function (p) { p.textContent = !shares ? D.how.computer : p.dataset.n === '1' ? D.how.single : D.how.phone; });
   document.documentElement.classList.add('js');
   view('now', false);
 }
