@@ -32,6 +32,9 @@ a { color: inherit; text-underline-offset: 3px; }
 .top img { height: 42px; width: auto; }
 .top h1 { font-size: 20px; line-height: 1.2; letter-spacing: -.2px; }
 .top button { margin-left: auto; }
+#fresh { background: #fdf8ec; border-top: 1px solid #e2cb98; }
+#fresh p { font-size: 16px; line-height: 1.35; font-weight: 600; }
+#fresh button { flex: none; }
 
 
 button { font: 600 17px/1.3 var(--font); color: var(--ink); background: #fff; border: 1px solid #b9bdc4; border-radius: 10px; padding: 12px 18px; min-height: 48px;
@@ -627,13 +630,32 @@ function start(D, source) {
       .then(function (c) { return c.addAll(['./', 'd/page.bin']); }).then(function () { document.documentElement.dataset.kept = 'yes'; })
       .catch(function () {  });
   }
+  var mine = '';
+  function head(b) { return new Uint8Array(b, 0, 12).join(); }
+  function newer() {
+    var idle = !!document.querySelector('.rest.on');
+    if (document.visibilityState !== 'visible' || document.getElementById('fresh')) return;
+    fetch('d/page.bin').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) {
+      if (!b || head(b) === mine || document.getElementById('fresh')) return;
+      if (idle) { location.reload(); return; }
+      var line = document.createElement('div'), row = document.createElement('div'), p = document.createElement('p'), go = document.createElement('button');
+      line.id = 'fresh'; line.setAttribute('role', 'status'); row.className = 'wrap';
+      p.textContent = 'There is a newer version of this page.';
+      go.type = 'button'; go.className = 'small red'; go.textContent = 'Load it';
+      go.addEventListener('click', function () { location.reload(); });
+      row.appendChild(p); row.appendChild(go); line.appendChild(row); document.querySelector('.top').appendChild(line);
+    }).catch(function () {  });
+  }
 
   crypto.subtle.importKey('raw', bytes(raw), 'AES-GCM', false, ['decrypt']).then(function (key) {
     function open(name) {
       return fetch('d/' + name + '.bin').then(function (r) {
         if (!r.ok) throw new Error('not here');
         return r.arrayBuffer();
-      }).then(function (b) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12)); });
+      }).then(function (b) {
+        if (name === 'page') mine = head(b);
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12));
+      });
     }
     return open('page').then(function (buf) {
       var d = JSON.parse(new TextDecoder().decode(buf)), P = d.data.papers, G = d.data.pictures, seen = {};
@@ -653,7 +675,9 @@ function start(D, source) {
           }, Promise.resolve());
         }
       };
+      document.addEventListener('visibilitychange', newer);
       start(d.data, source);
+      setInterval(newer, 30 * 60 * 1000);
       if (window.caches) caches.open('training').then(function (c) {
         var now = Object.keys(P).map(function (k) { return P[k].f; }).concat(Object.keys(G).map(function (k) { return G[k]; }), ['page']);
         return c.keys().then(function (list) {
