@@ -69,6 +69,9 @@ html:not(.js) .jsonly { display: none; }
 
 .ask { background: #fff; border: 2px solid var(--red); border-radius: 14px; padding: 24px 20px 26px; }
 .ask h2 { font-size: 29px; line-height: 1.15; letter-spacing: -.4px; margin-bottom: 10px; }
+#hello { border: 0; background: var(--ink); color: #fff; padding: 18px 20px 20px; margin-bottom: 16px; }
+#hello h2 { font-size: 24px; margin-bottom: 6px; }
+#hello p { font-size: 17.5px; margin: 0; }
 .ask .both { display: grid; gap: 12px; margin-top: 22px; }
 .ask .both button { font-size: 20px; min-height: 64px; }
 
@@ -252,6 +255,13 @@ function start(D, source) {
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { stored = false; }
   ['done', 'later', 'text', 'held', 'sent'].forEach(function (k) { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
   if (!D.people[S.who]) S.who = '';
+  function linked() {
+    var p = /[#&]p=([a-z]+)/.exec(location.hash);
+    if (!p || !D.people[p[1]] || S.who === p[1]) return false;
+    S.who = p[1]; save(); return true;
+  }
+  linked();
+  window.addEventListener('hashchange', function () { if (linked()) { at = ''; until = ''; view('now', true); } });
   function own(k) { return S.who + ' ' + k; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); stored = true; } catch (e) { stored = false; } }
   var pdf = new File(['%PDF-1.4'], 'a.pdf', { type: 'application/pdf' });
@@ -397,6 +407,9 @@ function start(D, source) {
   function show(focus) {
     all('.step.on, .rest.on').forEach(function (x) { x.classList.remove('on'); });
     one('#who').hidden = !!S.who;
+    var fresh = !!S.who && !at && !until && !mine().some(function (x) { return S.done[own(x.k)]; });
+    one('#hello').hidden = !fresh;
+    if (fresh) one('#hello h2').textContent = 'Assalam o Alaikum ' + D.people[S.who];
     one('#change').hidden = !S.who;
     one('.after').innerHTML = '';
     if (!S.who) { one('#change').textContent = ''; return; }
