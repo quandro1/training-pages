@@ -354,7 +354,7 @@ function start(D, source) {
     var n = one('.number', el);
     if (n) {
       var h = heldOf(day);
-      n.textContent = h.whole ? 'Today: ' + h.held + ' of ' + h.all + (h.all === 1 ? ' huddle.' : ' huddles.') + ' Thank you.' : 'Today: ___ of ' + h.all + (h.all === 1 ? ' huddle.' : ' huddles.') + ' Thank you.';
+      n.textContent = (day < today() ? D.days[dayNo(day)].name : 'Today') + ': ' + (h.whole ? h.held : '___') + ' of ' + h.all + (h.all === 1 ? ' huddle.' : ' huddles.') + ' Thank you.';
       n.dataset.whole = h.whole ? '1' : '';
     }
     var each = one('.perunit', el);
@@ -486,7 +486,9 @@ function start(D, source) {
       segs(el, s);
       var past = one('.past', el);
       past.hidden = s.day >= now || !!S.done[own(s.k)];
-      past.textContent = 'This was planned for ' + D.days[dayNo(s.day)].name + '.';
+      past.textContent = '';
+      past.textContent = 'This was planned for ' + D.days[dayNo(s.day)].name + (/\b(today|tomorrow|tonight|yesterday|aaj|kal)\b/i.test(el.textContent) ?
+        ': "today" and "tomorrow" in it count from that day. Say the day by its name when you speak to somebody.' : '.');
       one('.done', el).textContent = S.done[own(s.k)] ? 'Done already. On to the next step' : 'Done, next step';
       one('.later', el).hidden = !!S.done[own(s.k)];
       fillStep(el);
