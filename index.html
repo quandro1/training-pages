@@ -49,9 +49,11 @@ button.sent { color: var(--ok); border-color: #a9cdb9; }
 
 
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
-.tabs .wrap { display: grid; grid-template-columns: repeat(5, 1fr); width: min(760px, 100%); }
-.tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 2px 7px; color: #d5d8dd; background: none;
-  border: 0; border-top: 3px solid transparent; border-radius: 0; font-size: 13.5px; font-weight: 600; }
+.tabs .wrap { display: grid; grid-template-columns: repeat(6, 1fr); width: min(760px, 100%); }
+.tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 0 7px; color: #d5d8dd; background: none;
+  border: 0; border-top: 3px solid transparent; border-radius: 0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 379px) { .tabs button { font-size: 12px; letter-spacing: -.1px; } }
+@media (max-width: 339px) { .tabs button { font-size: 11px; letter-spacing: -.2px; } }
 .tabs button:hover { color: #fff; background: #2b2e34; }
 .tabs button[aria-current] { color: #fff; border-top-color: var(--red); }
 .tabs button:focus-visible { outline-color: #fff; outline-offset: -4px; }
@@ -72,6 +74,10 @@ html:not(.js) .jsonly { display: none; }
 #hello { border: 0; background: var(--ink); color: #fff; padding: 18px 20px 20px; margin-bottom: 16px; }
 #hello h2 { font-size: 24px; margin-bottom: 6px; }
 #hello p { font-size: 17.5px; margin: 0; }
+#hello p + p { margin-top: 10px; }
+#hello button, #news button { margin-top: 14px; }
+#news { border: 0; background: var(--ink); color: #fff; padding: 16px 20px 18px; margin-bottom: 16px; }
+#news p { font-size: 17px; }
 .ask .both { display: grid; gap: 12px; margin-top: 22px; }
 .ask .both button { font-size: 20px; min-height: 64px; }
 
@@ -174,6 +180,44 @@ input[aria-invalid=true] { border-color: var(--red); box-shadow: 0 0 0 1px var(-
 .wk > div > .dayhead:first-child { margin-top: 4px; }
 
 
+.view h4, #lesson h4 { font-size: 17.5px; line-height: 1.3; margin: 20px 0 6px; }
+#jobs { margin-top: 12px; }
+#jobs .yours, #jobs .theirs { margin: 18px 0 4px; }
+.job summary { font-size: 19px; }
+.job summary span { display: block; font-size: 15.5px; font-weight: 400; color: var(--mid); }
+.skills { list-style: none; border-top: 1px solid var(--line); }
+.skills li { border-bottom: 1px solid var(--line); }
+.skills button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 11px 2px; font-weight: 400; }
+.skills button:hover { background: var(--bg); }
+.skills b { font-weight: 600; }
+.skills span { grid-column: 1; font-size: 16px; color: var(--mid); }
+.skills small { grid-column: 2; grid-row: 1; font-size: 15px; color: var(--mid); }
+.job .papers { border-top: 0; }
+.jobline { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.jobline > b { display: block; font-size: 16px; }
+.jobline > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.jobline .none { color: var(--mid); align-self: center; }
+button.chip { font-size: 16px; min-height: 42px; padding: 7px 14px; border-radius: 21px; }
+.files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wk .table { margin-top: 10px; }
+.wk .line { margin-top: 12px; }
+.trained { margin-top: 18px; }
+.trained .under { margin-top: 4px; }
+.does { list-style: none; }
+.does li { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.does li:last-child { border-bottom: 0; }
+.does h4 { margin: 0 0 2px; }
+.words { margin-top: 3px; }
+.pairs dt { font-weight: 600; padding-top: 11px; border-top: 1px solid var(--line); margin-top: 11px; }
+.pairs dt:first-child { border-top: 0; margin-top: 0; padding-top: 4px; }
+.pairs dt b { font-weight: 600; }
+.pairs dd { margin-top: 2px; }
+u.wait { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.waits { margin-top: 18px; padding: 11px 14px; border-radius: 10px; background: #fdf8ec; border: 1px solid #e2cb98; }
+.js #lessons { display: none; }
+.lesson { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 12px; }
+
+
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .chips button { min-height: 46px; padding: 10px 16px; border-radius: 23px; font-size: 16px; }
 .chips button[aria-pressed=true] { color: #fff; background: var(--ink); border-color: var(--ink); }
@@ -220,6 +264,18 @@ dialog .sheets { display: grid; justify-items: center; gap: 12px; padding: 10px 
 dialog img { display: block; width: min(100vw, 1000px); height: auto; background: #fff; }
 dialog .low { display: flex; justify-content: center; padding: 0 12px 28px; }
 @media (min-width: 700px), (orientation: landscape) { dialog .hint { display: none; } }
+#lesson { background: #fff; }
+#lesson .wrap { padding: 16px 0 calc(28px + env(safe-area-inset-bottom)); }
+#lesson h3 { font-size: 19px; line-height: 1.3; margin: 26px 0 6px; }
+.goal { font-size: 19px; line-height: 1.35; font-weight: 600; margin-top: 8px; }
+.ready { list-style: none; }
+.ready li { padding: 3px 0 3px 18px; position: relative; }
+.ready li:first-child { padding-left: 0; }
+.ready li + li::before { content: ''; position: absolute; left: 2px; top: 13px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.ready + .table { margin-top: 12px; }
+.part-of { display: block; }
+.turn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 30px; }
+.turn .next { grid-column: 2; }
 
 @media (min-width: 700px) {
   body { font-size: 17.5px; }
@@ -409,6 +465,7 @@ function start(D, source) {
     one('#who').hidden = !!S.who;
     var fresh = !!S.who && !at && !until && !mine().some(function (x) { return S.done[own(x.k)]; });
     one('#hello').hidden = !fresh;
+    one('#news').hidden = !S.who || fresh || !!S.read || !!at;
     if (fresh) one('#hello h2').textContent = 'Assalam o Alaikum ' + D.people[S.who];
     one('#change').hidden = !S.who;
     one('.after').innerHTML = '';
@@ -464,8 +521,32 @@ function start(D, source) {
         D.days.filter(function (d) { return inside(d.id); }).map(day).join('') + '</div></details>';
     }).join('');
   }
+  function jobs() {
+    var room = one('#jobs'), list = all('.job', room), a = one('.yours', room), z = one('.theirs', room);
+    function put(d) { room.appendChild(d); }
+    a.hidden = z.hidden = !S.who;
+    if (!S.who) return;
+    put(a); list.filter(function (d) { return d.dataset.by === S.who; }).forEach(put);
+    put(z); list.filter(function (d) { return d.dataset.by !== S.who; }).forEach(put);
+  }
+  var big = one('#lesson'), pressed = null;
+  function lesson(id, from) {
+    var src = one('#L-' + id), list = all('#lessons .lesson[data-job="' + src.dataset.job + '"]'), i = list.indexOf(src);
+    if (from) pressed = from;
+    one('h2', big).textContent = src.dataset.title;
+    one('.body', big).innerHTML = src.innerHTML;
+    [['.before', list[i - 1]], ['.next', list[i + 1]]].forEach(function (x) {
+      var b = one(x[0], big);
+      b.hidden = !x[1];
+      if (x[1]) b.dataset.lesson = x[1].id.slice(2);
+    });
+    if (!big.open) { if (big.showModal) big.showModal(); else big.setAttribute('open', ''); }
+    big.scrollTop = 0;
+  }
+  big.addEventListener('close', function () { one('.body', big).innerHTML = ''; if (pressed && pressed.checkVisibility && pressed.checkVisibility()) pressed.focus(); });
   function view(id, focus) {
     all('.view').forEach(function (v) { v.classList.toggle('on', v.id === id); });
+    if (id === 'train') { jobs(); if (!S.read) { S.read = 1; save(); } }
     all('.tabs button').forEach(function (b) { if (b.dataset.view === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (id === 'now') show(focus); else if (id === 'week') week();
     pickBar();
@@ -508,7 +589,7 @@ function start(D, source) {
     if (box.showModal) box.showModal(); else box.setAttribute('open', '');
     box.scrollTop = 0;
   }
-  function close() { if (box.close) box.close(); else box.removeAttribute('open'); }
+  function close(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
   box.addEventListener('close', function () { one('.sheets', box).innerHTML = ''; if (back) back.focus(); });
   function openPaper(id) {
     var f = ready[id], url = URL.createObjectURL(f), w = window.open(url, '_blank');
@@ -528,7 +609,8 @@ function start(D, source) {
     if (b.classList.contains('later')) { S.later[own(el.dataset.key)] = (S.later[own(el.dataset.key)] || 0) + 1; at = ''; save(); show(true); return; }
     if (b.classList.contains('more')) { var m = b.parentNode.querySelector('.msg'); m.classList.add('open'); b.hidden = true; return; }
     if (b.dataset.look) { look(b.dataset.id, b.dataset.look.split(' '), b.dataset.title, b); return; }
-    if (b.classList.contains('shut')) { close(); return; }
+    if (b.classList.contains('shut')) { close(b.closest('dialog')); return; }
+    if (b.dataset.lesson) { lesson(b.dataset.lesson, b.closest('#lesson') ? null : b); return; }
     if (b.classList.contains('whole')) { openPaper(b.dataset.id); return; }
     if (b.classList.contains('see')) {
       b.disabled = true;
@@ -636,7 +718,7 @@ function start(D, source) {
   }
   var m = /[#&]k=([A-Za-z0-9_-]{22})/.exec(location.hash), raw = m ? m[1] : '';
   try { if (raw) localStorage.setItem(KEEP, raw); else raw = localStorage.getItem(KEEP) || ''; } catch (e) {  }
-  if (!raw) { tell('The link is not complete', 'Please open it from the chat once more, the whole line.'); return; }
+  if (!raw) { tell('Please open it from the chat', 'This address alone does not open the page. Go to the WhatsApp message with the link and press the blue line there. Did you copy it? Then copy the whole line, to its very end.'); return; }
   if (!window.crypto || !crypto.subtle || !window.TextDecoder) { tell('This browser cannot open the page', 'Please open the link in Chrome, or in Safari on an iPhone.'); return; }
   if ('serviceWorker' in navigator && window.caches) {
     navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { return caches.open('training'); })
