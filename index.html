@@ -59,7 +59,7 @@ button.sent { color: var(--ok); border-color: #a9cdb9; }
 .tabs button:focus-visible { outline-color: #fff; outline-offset: -4px; }
 .tabs svg { width: 24px; height: 24px; }
 svg.i { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-html:not(.js) .jsonly { display: none; }
+html:not(.js) .jsonly, html:not(.js) .trained { display: none; }                 
 .view { padding: 18px 0 32px; }
 .js .view { display: none; }
 .js .view.on { display: block; }
@@ -284,7 +284,7 @@ dialog .low { display: flex; justify-content: center; padding: 0 12px 28px; }
   .step, .rest, .ask { padding: 26px 34px 32px; }
   .step h2, .rest h2, .ask h2 { font-size: 32px; }
   .view > .wrap > h2 { font-size: 34px; }
-  .ask .both { grid-template-columns: 1fr 1fr; }
+  .ask .both { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
   .row.wide { grid-template-columns: auto auto; justify-content: start; }
   .row.two { grid-template-columns: auto auto; justify-content: start; }
   .act { grid-template-columns: auto auto; justify-content: start; }
@@ -356,6 +356,11 @@ function start(D, source) {
       var h = heldOf(day);
       n.textContent = h.whole ? 'Today: ' + h.held + ' of ' + h.all + (h.all === 1 ? ' huddle.' : ' huddles.') + ' Thank you.' : 'Today: ___ of ' + h.all + (h.all === 1 ? ' huddle.' : ' huddles.') + ' Thank you.';
       n.dataset.whole = h.whole ? '1' : '';
+    }
+    var each = one('.perunit', el);
+    if (each) {
+      var got = S.held[day] || {};
+      each.textContent = Object.keys(D.planned[day]).map(function (u) { return u + ' ' + (got[u] === undefined ? '___' : got[u]); }).join(', ');
     }
     var w = one('.weeksum', el);
     if (w) {
