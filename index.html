@@ -377,6 +377,469 @@ dialog .low { display: flex; justify-content: center; padding: 0 12px 28px; }
 <div id="app"></div>
 <script>
 
+function record(conf, env) {
+  'use strict';
+  env = env || {};
+  var KEY = 'training-record-v1', COPY = 'training-record-copy-v1', ENDS = 6, MOST = 500, OVER = 120000, LONG = 9 * 86400000;
+  var store = env.store || window.localStorage, clock = env.clock || function () { return Date.now(); }, ask = env.fetch || function (u, o) { return fetch(u, o); };
+  var BASE = 'projects/' + conf.project + '/databases/(default)/documents', DB = (conf.db || 'https://firestore.googleapis.com') + '/v1/' + BASE;
+  var WHO = (conf.auth || 'https://identitytoolkit.googleapis.com') + '/v1/accounts:', AGAIN = (conf.again || 'https://securetoken.googleapis.com') + '/v1/token?key=' + conf.key;
+  var M = { out: [], bad: [] }, D = null, seen = {}, tok = null, hands = [], running = null, more = false, soon = 0, kept = true, trouble = '';
+  function read() {
+    var t = null;
+    if (!kept) return M;
+    try { t = JSON.parse(store.getItem(KEY)); } catch (e) { return M; }
+    M = t && typeof t === 'object' ? t : { out: [], bad: [] };
+    M.out = M.out || []; M.bad = M.bad || [];
+    return M;
+  }
+  function write(key, x) {
+    var t = JSON.stringify(x);
+    try { store.setItem(key, t); return true; } catch (e) {  }
+    if (key === COPY) return false;
+    try { store.removeItem(COPY); store.setItem(key, t); return true; } catch (e) { return false; }
+  }
+  function change(fn) { read(); fn(M); kept = write(KEY, M); seen = {}; }
+  function copy() {
+    if (D) return D;
+    try { D = JSON.parse(store.getItem(COPY)); } catch (e) { D = null; }
+    if (!D || !M.me || D.uid !== M.me.uid) D = { uid: M.me ? M.me.uid : '', docs: {}, since: {}, day: '', at: 0 };
+    return D;
+  }
+  function uid() { return clock().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function fire() { seen = {}; hands.forEach(function (fn) { fn(); }); }
+  function now() { return clock() + (Math.abs(M.skew || 0) > 300000 ? M.skew : 0); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function workday(ts) { var d = new Date((ts || now()) - ENDS * 3600000); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function time(t) { var s = t ? Date.parse(t) - clock() : NaN; if (!isNaN(s) && Math.abs(s - (M.skew || 0)) > 60000) change(function (m) { m.skew = s; }); }
+  function enc(v) {
+    if (v === null || v === undefined) return { nullValue: null };
+    if (typeof v === 'string') return { stringValue: v };
+    if (typeof v === 'boolean') return { booleanValue: v };
+    if (typeof v === 'number') return v % 1 ? { doubleValue: v } : { integerValue: String(v) };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
+    return { mapValue: { fields: fields(v) } };
+  }
+  function fields(o) { var r = {}; Object.keys(o).forEach(function (k) { r[k] = enc(o[k]); }); return r; }
+  function dec(v) {
+    if ('integerValue' in v) return +v.integerValue;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec);
+    if ('mapValue' in v) return plain(v.mapValue.fields || {});
+    return v[Object.keys(v)[0]];
+  }
+  function plain(f) { var r = {}; Object.keys(f).forEach(function (k) { r[k] = dec(f[k]); }); return r; }
+  function body(w) {
+    var o = { update: { name: BASE + '/' + w.k + '/' + w.id, fields: fields(w.f) }, updateTransforms: [{ fieldPath: 'c', setToServerValue: 'REQUEST_TIME' }] };
+    if (w.h === 'new') o.currentDocument = { exists: false };
+    if (Array.isArray(w.h)) { o.updateMask = { fieldPaths: w.h }; o.currentDocument = { exists: true }; }
+    return o;
+  }
+  function err(why) { var e = new Error(why); e.why = why; return e; }
+  function call(url, method, data, head) {
+    var o = { method: method, headers: head || {} };
+    if (data) { o.body = typeof data === 'string' ? data : JSON.stringify(data); o.headers['Content-Type'] = typeof data === 'string' ? 'application/x-www-form-urlencoded' : 'application/json'; }
+    if (window_abort()) o.signal = AbortSignal.timeout(25000);
+    return ask(url, o).then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { j = null; } return { s: r.status, j: j }; }); }, function () { throw err('net'); })
+      .catch(function (e) { throw e.why ? e : err('net'); });
+  }
+  function window_abort() { return typeof AbortSignal !== 'undefined' && !!AbortSignal.timeout; }
+  function token() {
+    if (tok && tok.until > clock() + 60000) return Promise.resolve(tok.id);
+    if (!M.rt) return Promise.reject(err('out'));
+    return call(AGAIN, 'POST', 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(M.rt)).then(function (r) {
+      if (r.s === 200) {
+        tok = { id: r.j.id_token, until: clock() + r.j.expires_in * 1000 };
+        if (r.j.refresh_token !== M.rt) change(function (m) { m.rt = r.j.refresh_token; });
+        return tok.id;
+      }
+      if (r.s === 429 || r.s >= 500) throw err('later');
+      throw err('off');
+    });
+  }
+  function db(path, method, data, second) {
+    return token().then(function (t) { return call(DB + path, method, data, { Authorization: 'Bearer ' + t }); }).then(function (r) {
+      if (r.s === 401 && !second) { tok = null; return db(path, method, data, true); }
+      if (r.s === 401 || r.s === 429 || r.s >= 500) throw err('later');
+      return r;
+    });
+  }
+  function person(x) { return x.p || x.k || x.r + ' ' + x.n; }
+  function size(x) { return x.out.length + x.bad.length; }
+  function aside(m) {
+    var x = { me: m.me, at: clock(), out: m.out.filter(function (y) { return y.w[0].k !== 'seen'; }), bad: m.bad };
+    if (m.me && size(x)) m.left = (m.left || []).concat(x);
+    m.out = []; m.bad = [];
+  }
+  function fresh(x) { return clock() - x.at < LONG; }
+  function takeBack(m) {
+    function own(x) {
+      x.w.forEach(function (w) { w.f.w = m.me.uid; if (w.f.wn !== undefined) w.f.wn = m.me.n; if (w.f.wr !== undefined) w.f.wr = m.me.r; });
+      return x;
+    }
+    (m.left || []).forEach(function (x) { if (person(x.me) === person(m.me) && fresh(x)) ['out', 'bad'].forEach(function (k) { m[k] = m[k].concat(x[k].map(own)); }); });
+    m.left = (m.left || []).filter(function (x) { return person(x.me) !== person(m.me) && fresh(x); });
+  }
+  function digitsOf(code) { return String(code || '').replace(/\D/g, ''); }
+  function mine(code) { return !!M.me && !!M.no && M.no === digitsOf(code).slice(0, 4); }
+  function signIn(code, second) {
+    var c = digitsOf(code);
+    if (c.length !== 12) return Promise.reject(err('form'));
+    read();
+    if (mine(c)) return sync().then(function () { if (!M.me) throw err('off'); return M.me; });
+    return call(WHO + 'signInWithPassword?key=' + conf.key, 'POST', { email: c.slice(0, 4) + '@' + conf.mail, password: c.slice(4), returnSecureToken: true }).then(function (r) {
+      var what = r.j && r.j.error ? String(r.j.error.message) : '';
+      if (r.s !== 200) throw err(/TOO_MANY/.test(what) ? 'wait' : /DISABLED/.test(what) ? 'off' : r.s >= 500 ? 'later' : 'wrong');
+      read();
+      return call(DB + '/access/' + r.j.localId, 'GET', null, { Authorization: 'Bearer ' + r.j.idToken }).then(function (a) {
+        var who = a.s === 200 ? plain(a.j.fields) : null, same = M.me && M.me.uid === r.j.localId;
+        if (a.s >= 500 || a.s === 429) throw err('later');
+        if (!who || who.on !== true) throw err('off');
+        if (M.me && !same && M.out.length && person(M.me) !== person(who)) {
+          if (second) throw err('waiting');
+          return sync().then(function () { return signIn(code, true); });
+        }
+        who.uid = r.j.localId;
+        tok = { id: r.j.idToken, until: clock() + r.j.expiresIn * 1000 };
+        change(function (m) { if (!same) { aside(m); m.saw = ''; } m.me = who; m.no = c.slice(0, 4); m.rt = r.j.refreshToken; m.why = ''; takeBack(m); });
+        if (!same) { D = null; try { store.removeItem(COPY); } catch (e) {  } }
+        fire();
+        return sync().then(function () { return who; });
+      });
+    });
+  }
+  function signOut(why) {
+    change(function (m) { if (why) aside(m); m.me = null; m.no = m.saw = m.rt = ''; m.out = []; m.bad = []; m.why = why || ''; });
+    D = tok = null;
+    try { store.removeItem(COPY); } catch (e) {  }
+    fire();
+  }
+  function digits(n) { var a = new Uint32Array(n), t = ''; crypto.getRandomValues(a); a.forEach(function (x) { t += x % 10; }); return t; }
+  function invite(f, old) {
+    var n = digits(4), s = digits(8);
+    return call(WHO + 'signUp?key=' + conf.key, 'POST', { email: n + '@' + conf.mail, password: s, returnSecureToken: true }).then(function (r) {
+      if (r.s !== 200) { if (r.j && r.j.error && /EMAIL_EXISTS/.test(r.j.error.message)) return invite(f, old); throw err(r.s === 429 || r.s >= 500 ? 'later' : 'refused'); }
+      var list = [{ k: 'access', id: r.j.localId, h: 'new', f: assign({}, f, { on: true, w: M.me.uid }) }];
+      (old || []).forEach(function (id) { list.push({ k: 'access', id: id, h: ['on', 'w'], f: { on: false, w: M.me.uid } }); });
+      return db(':commit', 'POST', { writes: list.map(body) }).then(function (x) {
+        if (x.s !== 200) throw err('refused');
+        list.forEach(function (w) { landed(w, x.j.commitTime); });
+        write(COPY, copy()); fire();
+        return n + s;
+      });
+    });
+  }
+  function assign(a) { Array.prototype.slice.call(arguments, 1).forEach(function (b) { Object.keys(b || {}).forEach(function (k) { a[k] = b[k]; }); }); return a; }
+  function put(kind, id, f, how) {
+    var list = Array.isArray(kind) ? kind : [{ k: kind, id: id, f: f, h: how || 'set' }];
+    list.forEach(function (w) { if (w.f.w === undefined && w.k !== 'rounds') w.f.w = M.me.uid; if (Array.isArray(w.h) && w.h.indexOf('w') < 0 && w.k !== 'rounds') w.h = w.h.concat('w'); });
+    change(function (m) {
+      var one = list[0], i = list.length > 1 || one.h === 'new' ? -1 : m.out.map(function (x) { return x.w.length === 1 && x.w[0].k === one.k && x.w[0].id === one.id && x.w[0].h !== 'new'; }).lastIndexOf(true), old = i < 0 ? null : m.out[i].w[0];
+      if (old && one.h !== 'set') { one.f = assign({}, old.f, one.f); one.h = old.h === 'set' ? 'set' : old.h.concat(one.h.filter(function (k) { return old.h.indexOf(k) < 0; })); }
+      if (old) m.out.splice(i, 1);
+      m.out.push({ e: uid(), at: now(), w: list });
+    });
+    fire();
+    later(env.quiet ? -1 : 1500);
+    return kept;
+  }
+  function opened() {
+    var m = M.me, d = workday(), old = m && table('seen')[m.uid];
+    if (!m || m.r === 'copy' || M.saw === d) return;
+    change(function (x) { x.saw = d; });
+    if (!old || old.d !== d) put('seen', m.uid, { d: d });
+  }
+  function landed(w, c) { var k = copy().docs[w.k] = copy().docs[w.k] || {}; k[w.id] = assign({}, w.h === 'set' || w.h === 'new' ? {} : k[w.id], w.f, { c: c }); seen = {}; }
+  function gone(one) { change(function (m) { m.out = m.out.filter(function (x) { return x.e !== one.e; }); }); }
+  function there(one) {
+    if (!one.w.every(function (w) { return w.h === 'new'; })) return Promise.resolve(false);
+    return Promise.all(one.w.map(function (w) { return db('/' + w.k + '/' + w.id, 'GET'); })).then(function (all) {
+      return all.every(function (r, i) { var f = r.s === 200 ? plain(r.j.fields) : null; return f && f.w === M.me.uid && f.i === one.w[i].f.i; });
+    });
+  }
+  function send() {
+    var one = read().out[0];
+    if (!one) return Promise.resolve();
+    return db(':commit', 'POST', { writes: one.w.map(body) }).then(function (r) {
+      if (r.s === 200) { time(r.j.commitTime); one.w.forEach(function (w) { landed(w, r.j.commitTime); }); gone(one); return send(); }
+      return there(one).then(function (yes) {
+        if (yes) one.w.forEach(function (w) { landed(w, new Date(now()).toISOString()); });
+        else change(function (m) { m.bad.push(assign({ why: r.s }, one)); });
+        gone(one);
+        return send();
+      });
+    });
+  }
+  function wants() {
+    var me = M.me, u = ['u', me.u], unit = ['v', 'unit'], own = ['k', me.k], all = [['people', []], ['rounds', []], ['huddles', []], ['trainings', []], ['access', []], ['seen', []]];
+    if (me.r === 'leader') return [['people', [u, unit]], ['rounds', [u, unit]], ['huddles', [u]], ['trainings', [u]]].concat(me.p ? [['rounds', [['p', me.p]], 1]] : []);
+    return all.concat(me.r !== 'trainer' ? [['diary', []]] : me.k ? [['diary', [own]], ['tasks', [own]], ['steps', [own], 1]] : [], me.r === 'copy' ? [['tasks', []], ['steps', []]] : []);
+  }
+  function fetchOne(q) {
+    var kind = q[0], whole = q[2], from = whole ? '' : copy().since[kind] || '', got = {}, d = copy();
+    function page(after) {
+      var f = q[1].map(function (x) { return { fieldFilter: { field: { fieldPath: x[0] }, op: 'EQUAL', value: enc(x[1]) } }; }), s = { from: [{ collectionId: kind }], limit: MOST };
+      if (after) f.push({ fieldFilter: { field: { fieldPath: 'c' }, op: 'GREATER_THAN_OR_EQUAL', value: { timestampValue: after } } });
+      if (f.length) s.where = f.length === 1 ? f[0] : { compositeFilter: { op: 'AND', filters: f } };
+      if (!whole) s.orderBy = [{ field: { fieldPath: 'c' }, direction: 'ASCENDING' }];
+      return db(':runQuery', 'POST', { structuredQuery: s }).then(function (r) {
+        if (r.s !== 200 || !Array.isArray(r.j)) throw err('later');
+        var fresh = 0, last = after, at = '';
+        r.j.forEach(function (x) {
+          at = x.readTime || at;
+          if (!x.document) return;
+          var id = x.document.name.split('/').pop();
+          if (!got[id]) fresh += 1;
+          got[id] = plain(x.document.fields); last = got[id].c;
+        });
+        time(at);
+        return r.j.length >= MOST && fresh && !whole ? page(last) : at;
+      });
+    }
+    return page(from).then(function (at) {
+      if (d !== D) return;
+      d.docs[kind] = from || whole ? assign(d.docs[kind] || {}, got) : got;
+      if (!whole && at) d.since[kind] = new Date(Date.parse(at) - OVER).toISOString();
+    });
+  }
+  function ownPerson() {
+    if (M.me.r !== 'leader' || !M.me.p) return Promise.resolve();
+    return db('/people/' + M.me.p, 'GET').then(function (r) { if (r.s === 200 && D) (D.docs.people = D.docs.people || {})[M.me.p] = plain(r.j.fields); });
+  }
+  function round() {
+    read();
+    if (!M.me) return Promise.resolve(false);
+    return db('/access/' + M.me.uid, 'GET').then(function (r) {
+      var a = r.s === 200 ? plain(r.j.fields) : null, old = M.me;
+      if (!a || a.on !== true) throw err('off');
+      if (['n', 'r', 'u', 'p', 'k'].some(function (k) { return a[k] !== old[k]; })) {
+        a.uid = old.uid; change(function (m) { m.me = a; });
+        if (a.r !== old.r || a.u !== old.u) D = { uid: a.uid, docs: {}, since: {}, day: '', at: 0 };
+      }
+      return send();
+    }).then(function () {
+      var d = copy(), today = workday();
+      if (d.day !== today) { delete d.since.people; delete d.since.access; }
+      return Promise.all(wants().map(fetchOne)).then(ownPerson).then(function () {
+        if (d !== D) return;
+        d.day = today; d.at = clock(); write(COPY, d);
+      });
+    }).then(function () { trouble = ''; return true; }, function (e) {
+      if (e.why === 'off') { signOut('off'); return false; }
+      trouble = e.why || 'later';
+      if (!e.why && typeof console !== 'undefined') console.error(e);
+      return false;
+    });
+  }
+  function sync() {
+    clearTimeout(soon); soon = 0;
+    if (running) { more = true; return running; }
+    var locks = !env.store && typeof navigator !== 'undefined' && navigator.locks;
+    running = (locks ? navigator.locks.request('training-record', round) : round()).then(function (ok) {
+      running = null;
+      fire();
+      if (more) { more = false; return sync(); }
+      return ok;
+    });
+    return running;
+  }
+  function later(ms) { if (ms < 0) return; clearTimeout(soon); soon = setTimeout(sync, ms); }
+  function table(kind) {
+    if (seen[kind]) return seen[kind];
+    var t = {}, docs = M.me ? copy().docs[kind] || {} : {};
+    Object.keys(docs).forEach(function (id) { t[id] = assign({ id: id }, docs[id]); });
+    M.out.forEach(function (x) { x.w.forEach(function (w) { if (w.k === kind) t[w.id] = assign(w.h === 'set' || w.h === 'new' ? {} : t[w.id] || {}, w.f, { id: w.id, waits: true }); }); });
+    return (seen[kind] = t);
+  }
+
+  read();
+  if (M.left && !M.left.every(fresh)) change(function (m) { m.left = m.left.filter(fresh); });
+  if (!env.store) {
+    window.addEventListener('storage', function (ev) { if (ev.key === KEY || ev.key === COPY || ev.key === null) { read(); if (ev.key !== KEY) D = null; fire(); } });
+    window.addEventListener('online', function () { later(300); });
+    document.addEventListener('visibilitychange', function () { if (M.me) { if (document.visibilityState === 'visible') later(200); else if (M.out.length) sync(); } });
+    setInterval(function () { if (M.me && document.visibilityState === 'visible') sync(); }, 240000);
+  }
+  return {
+    me: function () { return M.me || null; }, why: function () { return M.why || ''; }, signIn: signIn, signOut: signOut, mine: mine, opened: opened, invite: invite, uid: uid,
+    put: put, sync: sync, now: now, workday: workday, on: function (fn) { hands.push(fn); },
+    one: function (kind, id) { return table(kind)[id] || null; },
+    all: function (kind) { var t = table(kind); return Object.keys(t).map(function (id) { return t[id]; }); },
+    state: function () { return { waiting: M.out.length, left: (M.left || []).reduce(function (n, x) { return n + size(x); }, 0), bad: M.bad.slice(), at: D ? D.at : 0, trouble: trouble, kept: kept, skew: M.skew || 0 }; },
+    retry: function () { change(function (m) { m.out = m.out.concat(m.bad.map(function (x) { delete x.why; return x; })); m.bad = []; }); fire(); return sync(); },
+    forget: function (e) { change(function (m) { m.bad = m.bad.filter(function (x) { return x.e !== e; }); }); fire(); }
+  };
+}
+
+function dayRecord(D, S, page, my) {
+  'use strict';
+  var R = record(D.record), T = D.my.rec, K = my.kept, KEPT = 'training-own-base-v1', SEP = '\u0001', PARTS = ['done', 'later', 'sent', 'text', 'held'];
+  var B = null, timer = 0, busy = false, last = 0, fault = '', entering = false, form = false;
+
+  function me() { return R.me(); }
+  function mine() { var m = me(); return !!m && m.r === 'trainer' && m.k === S.who; }
+  function base() {
+    try { B = JSON.parse(localStorage.getItem(KEPT)); } catch (e) {  }
+    if (!B || B.k !== me().k) B = { k: me().k, x: {}, t: {} };
+    return B;
+  }
+  function keepBase() { try { localStorage.setItem(KEPT, JSON.stringify(B)); } catch (e) {  } }
+  function agreed() { return !!base().ok || !!R.one('steps', me().k); }
+  function flat(x, at, out) {
+    out = out || {};
+    Object.keys(x || {}).forEach(function (k) { var p = at ? at + SEP + k : k; if (x[k] && typeof x[k] === 'object') flat(x[k], p, out); else if (x[k] !== undefined) out[p] = x[k]; });
+    return out;
+  }
+  function open(kind, o) {
+    var c = {}, v = {};
+    Object.keys(o).forEach(function (k) { if (k !== 'c') c[k] = o[k]; });
+    if (kind === 'diary') { (o.v || []).forEach(function (x) { v[x.i] = x; }); c.v = v; }
+    return flat(c);
+  }
+  function shut(kind, f, c) {
+    var o = {};
+    Object.keys(f).forEach(function (p) { var s = p.split(SEP), x = o; s.slice(0, -1).forEach(function (k) { x = x[k] = x[k] || {}; }); x[s[s.length - 1]] = f[p]; });
+    if (kind === 'diary') o.v = Object.keys(o.v || {}).map(function (k) { return o.v[k]; }).filter(function (x) { return x.i && x.p; });
+    if (kind !== 'steps') o.c = c;
+    return o;
+  }
+  function names() { var n = {}; Array.prototype.forEach.call(arguments, function (f) { Object.keys(f || {}).forEach(function (k) { n[k] = 1; }); }); return Object.keys(n); }
+  function same(a, b) { return !!a && !!b && names(a, b).every(function (k) { return a[k] === b[k]; }); }
+  function both(a, z) { return a.indexOf(z) >= 0 ? a : z.indexOf(a) >= 0 ? z : a + '\n' + z; }
+  function far(kind, id) {
+    var x = R.one(kind, id);
+    R.state().bad.forEach(function (b) { b.w.forEach(function (w) { if (w.k === kind && w.id === id && (!x || w.f.i >= x.i)) x = w.f; }); });
+    return x && x.j ? x : null;
+  }
+  function meet(kind, id, o) {
+    var x = far(kind, id), k = kind + ' ' + id, l = o ? open(kind, o) : null, r = x ? open(kind, JSON.parse(x.j)) : null, b = B.x[k], m = {}, lc = o && o.c || 0, i = x ? x.i : 0, out;
+    if (!l && !r) return {};
+    if (!r || !l) m = l || r;
+    else names(l, r, b).forEach(function (p) {
+      var newer = lc >= i, words = kind === 'diary' && (p === 'u' || p.slice(-2) === SEP + 't') && l[p] && r[p];
+      var v = b ? (l[p] === b[p] ? r[p] : words && r[p] !== b[p] ? both(r[p], l[p]) : l[p]) : B.met ? (newer ? l[p] : r[p]) : words ? both(r[p], l[p]) : l[p] === undefined ? r[p] : r[p] === undefined || newer ? l[p] : r[p];
+      if (v !== undefined) m[p] = v;
+    });
+    out = !same(m, r);
+    B.x[k] = m;
+    if (out) i = Math.max(lc, i + 1);
+    return { o: shut(kind, m, i), i: i, here: !same(m, l), out: out };
+  }
+  function own(k, i) { return k === 'text' || k === 'held' || i.indexOf(S.who + ' ') === 0; }
+  function steps() {
+    var o = {}, a;
+    page.again();
+    PARTS.forEach(function (k) { o[k] = {}; Object.keys(S[k]).forEach(function (i) { if (own(k, i)) o[k][i] = S[k][i]; }); });
+    a = meet('steps', me().k, o);
+    if (a.here) {
+      PARTS.forEach(function (k) {
+        Object.keys(S[k]).forEach(function (i) { if (own(k, i)) delete S[k][i]; });
+        Object.keys(a.o[k] || {}).forEach(function (i) { S[k][i] = a.o[k][i]; });
+      });
+      page.save();
+    }
+    if (a.out) R.put('steps', me().k, { k: me().k, j: JSON.stringify(a.o), i: a.i });
+    return a.here;
+  }
+  function there(kind) { var u = me().k + '_', n = {}; R.all(kind).forEach(function (x) { if (x.id.indexOf(u) === 0) n[x.id.slice(u.length)] = 1; }); return n; }
+  function days() {
+    var whose = me().k, u = whose + '_', now = K.workday(), took = { t: {}, d: {} }, out = {}, look = {}, here = false, any = false, old = Date.now() - 30 * 86400000, p;
+    K.read(); p = K.own();
+    [['t', 'tasks'], ['d', 'diary']].forEach(function (g) {
+      names(p[g[0]], there(g[1])).forEach(function (k) {
+        var a = meet(g[1], u + k, p[g[0]][k]);
+        if (!a.o) return;
+        if (a.here || a.out && (p[g[0]][k] || {}).c !== a.i) { took[g[0]][k] = a.o; any = true; }
+        here = here || a.here;
+        if (a.out && g[0] === 't') R.put('tasks', u + k, { k: whose, j: JSON.stringify(a.o), i: a.i });
+        if (a.out && g[0] === 'd') out[k] = a.i;
+        if (!a.out && !a.here && (g[0] === 'd' ? k < K.workday(old) : a.i < old)) delete B.x[g[1] + ' ' + u + k];
+      });
+    });
+    if (any) K.change(function (q) { ['t', 'd'].forEach(function (g) { Object.keys(took[g]).forEach(function (k) { q[g][k] = took[g][k]; }); }); });
+    if (!B.met || names(B.t).length) K.recorded().forEach(function (d) { if (!B.met || d >= K.workday(Date.now() - 14 * 86400000)) look[d] = 1; });
+    names(out, look).forEach(function (d) {
+      var x = far('diary', u + d), text = d > now ? '' : K.report(d);
+      if (out[d] || !x || x.txt !== text) R.put('diary', u + d, { k: whose, d: d, j: JSON.stringify(K.own().d[d] || { v: [] }), txt: text, i: out[d] || (x ? x.i : 0) });
+    });
+    B.t = {};
+    return here;
+  }
+
+  function round() {
+    var took = false;
+    if (busy || !mine() || !R.state().at || !agreed()) return;
+    busy = true; B.ok = 1;
+    try { took = steps(); took = days() || took; B.met = 1; keepBase(); } catch (e) { if (window.console) console.error(e); }
+    busy = false;
+    if (took) page.took();
+    if (document.visibilityState === 'hidden' && R.state().waiting) R.sync();
+  }
+  function changed() {
+    if (busy || !mine()) return;
+    base();
+    if (!B.t.on) { B.t.on = 1; keepBase(); }
+    clearTimeout(timer); timer = setTimeout(R.sync, 2500);
+  }
+  function enter(code) {
+    if (R.mine(code)) return R.sync();
+    entering = true; fault = ''; tell();
+    return R.signIn(code).then(function (m) {
+      entering = form = false;
+      if (m.r === 'leader') { location.href = D.team; return; }
+      if (m.k && m.k !== S.who) { S.who = m.k; page.save(); page.view('now', true); }
+      tell(); R.opened(); page.one('#say').textContent = T.signed;
+    }, function (e) { entering = false; fault = mine() ? '' : T.why[e.why] || T.why.later; tell(); });
+  }
+  function tell() {
+    var m = me(), s = R.state(), on = mine() && s.at && agreed(), t = '', act = '';
+    if (entering) t = T.moment;
+    else if (fault) { t = '<b>' + fault + '</b>'; act = 'form'; }
+    else if (!m && R.why() === 'off') { t = T.off; act = 'form'; }
+    else if (mine() && s.at && !on) { t = T.agree; act = 'agree'; }
+    page.all('.sign').forEach(function (box) {
+      var first = !m && !t && box.dataset.at === 'my', words = first ? T.first : t, how = first ? 'form' : act, mark = words + how + form;
+      box.hidden = !words;
+      if (box.dataset.mark === mark) return;
+      box.dataset.mark = mark;
+      box.innerHTML = !words ? '' : '<p>' + words + '</p>' + (how === 'agree' ? '<button type="button" data-rec="agree">' + T.yes + '</button>' : how !== 'form' ? '' : form ?
+        '<form novalidate><label>' + T.code + '<input type="text" inputmode="numeric" maxlength="20" autocomplete="off"></label><button type="submit">' + T.enter + '</button></form>' : '<button type="button" data-rec="form">' + T.type + '</button>');
+    });
+    document.documentElement.classList.toggle('kept', !!on);
+    page.one('#dlead').textContent = !on ? T.here : s.bad.length ? T.bad : s.trouble ? T.waits : T.kept;
+  }
+  function huddles(day) {
+    var n = {};
+    if (!me() || !R.state().at) return null;
+    Object.keys(D.unitIds).forEach(function (u) { n[u] = [1, 2].filter(function (i) { return R.one('huddles', D.unitIds[u] + '_' + day + '_' + i); }).length; });
+    return n;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-rec]');
+    if (!b) return;
+    if (b.dataset.rec === 'agree') { base().ok = 1; keepBase(); round(); tell(); R.sync(); }
+    else { form = true; tell(); var i = page.one('.view.on .sign input'); if (i) i.focus(); }
+  });
+  page.all('.sign').forEach(function (box) { box.addEventListener('submit', function (ev) { ev.preventDefault(); ev.stopPropagation(); enter(page.one('input', box).value); }); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') R.opened();
+    else if (timer && mine()) { clearTimeout(timer); timer = 0; R.sync(); }
+  });
+  R.on(function () { if (busy) return; var at = R.state().at; if (at && at !== last) { last = at; round(); } tell(); page.fill(); });
+
+  function start() {
+    var c = /[#&]c=([0-9]{12})/.exec(location.hash);
+    if (!c) return false;
+    history.replaceState(null, '', location.pathname + location.search + location.hash.replace(c[0].slice(1), '').replace(/&&/, '&').replace(/[&#]$/, ''));
+    enter(c[1]);
+    return true;
+  }
+  R.all('steps'); last = R.state().at;
+  tell();
+  if (!start() && me()) { R.opened(); R.sync(); }
+  return { changed: changed, start: start, huddles: huddles, record: R };
+}
+
 function myDay(D, S, page) {
   'use strict';
   var KEY = 'training-day-v1', ENDS = 6, W = D.my.words, one = page.one, all = page.all, esc = page.esc, two = page.two, root = one('#my');

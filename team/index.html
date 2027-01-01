@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="theme-color" content="#ffffff">
+<title>Training</title>
+<style>
+
+:root { --red: #d81e14; --deep: #b0160d; --ink: #181a1e; --mid: #4d525a; --line: #dfe1e5; --bg: #f3f4f5; --ok: #1a7045; --wait: #7a5200;
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--font); accent-color: var(--red); -webkit-tap-highlight-color: transparent; }
+.js body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+h1, h2, h3, p, ol, ul, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+h1, h2, h3 { text-wrap: balance; }
+h2:focus { outline: none; }
+a { color: inherit; text-underline-offset: 3px; }
+::selection { background: var(--ink); color: #fff; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { width: min(760px, 100% - 24px); margin: 0 auto; }
+
+
+.top { position: sticky; top: 0; z-index: 4; background: #fff; border-bottom: 3px solid var(--red); padding-top: env(safe-area-inset-top); }
+.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 58px; }
+.top img { height: 42px; width: auto; }
+.top h1 { font-size: 20px; line-height: 1.2; letter-spacing: -.2px; }
+.top button { margin-left: auto; }
+.top button:not([hidden]) + button { margin-left: 0; }
+@media (max-width: 359px) { .top .wrap { gap: 8px; } .top h1 { font-size: 17px; } .top button { padding-left: 10px; padding-right: 10px; } }
+.sign { margin-bottom: 16px; }
+.sign form { display: grid; gap: 12px; margin-top: 12px; }
+.sign label { display: grid; gap: 4px; font-weight: 600; font-size: 16px; }
+.sign p + button { margin-top: 12px; }
+.kept #ddue, .kept .alone, html:not(.kept) .safe { display: none; }
+#fresh { background: #fdf8ec; border-top: 1px solid #e2cb98; }
+#fresh p { font-size: 16px; line-height: 1.35; font-weight: 600; }
+#fresh button { flex: none; }
+
+
+button { font: 600 17px/1.3 var(--font); color: var(--ink); background: #fff; border: 1px solid #b9bdc4; border-radius: 10px; padding: 12px 18px; min-height: 48px;
+  cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; touch-action: manipulation; }
+button:hover { border-color: var(--ink); background: var(--bg); }
+button:disabled { color: #6b7078; background: var(--bg); border-color: var(--line); cursor: default; }
+button.now, button.red { color: #fff; background: var(--red); border-color: var(--red); }
+button.now:hover, button.red:hover { background: var(--deep); border-color: var(--deep); }
+button.now:disabled { color: #6b7078; background: var(--bg); border-color: var(--line); }
+button.small { font-size: 15.5px; padding: 8px 14px; min-height: 44px; }
+button.sent { color: var(--ok); border-color: #a9cdb9; }
+
+
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+.tabs .wrap { display: grid; grid-template-columns: repeat(6, 1fr); width: min(760px, 100%); }
+.tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 0 7px; color: #d5d8dd; background: none;
+  border: 0; border-top: 3px solid transparent; border-radius: 0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 379px) { .tabs button { font-size: 12px; letter-spacing: -.1px; } }
+@media (max-width: 339px) { .tabs button { font-size: 11px; letter-spacing: -.2px; } }
+.tabs button:hover { color: #fff; background: #2b2e34; }
+.tabs button[aria-current] { color: #fff; border-top-color: var(--red); }
+.tabs button:focus-visible { outline-color: #fff; outline-offset: -4px; }
+.tabs svg { width: 24px; height: 24px; }
+svg.i { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+html:not(.js) .jsonly, html:not(.js) .trained { display: none; }                 
+.view { padding: 18px 0 32px; }
+.js .view { display: none; }
+.js .view.on { display: block; }
+.view > .wrap > h2 { font-size: 29px; line-height: 1.15; letter-spacing: -.4px; margin: 6px 0 8px; }
+.view h3 { font-size: 20px; line-height: 1.3; letter-spacing: -.1px; margin: 32px 0 8px; }
+.lead { font-size: 17.5px; color: var(--mid); }
+.under { color: var(--mid); margin-top: 10px; }
+
+
+.ask { background: #fff; border: 2px solid var(--red); border-radius: 14px; padding: 24px 20px 26px; }
+.ask h2 { font-size: 29px; line-height: 1.15; letter-spacing: -.4px; margin-bottom: 10px; }
+#hello { border: 0; background: var(--ink); color: #fff; padding: 18px 20px 20px; margin-bottom: 16px; }
+#hello h2 { font-size: 24px; margin-bottom: 6px; }
+#hello p { font-size: 17.5px; margin: 0; }
+#hello p + p { margin-top: 10px; }
+#hello button, .news button { margin-top: 14px; }
+.news { border: 0; background: var(--ink); color: #fff; padding: 16px 20px 18px; margin-bottom: 16px; }
+.news p { font-size: 17px; }
+#catch { margin: 0 0 14px; }
+#catch button { margin-top: 10px; }
+.ask .both { display: grid; gap: 12px; margin-top: 22px; }
+.ask .both button { font-size: 20px; min-height: 64px; }
+
+
+.step, .rest { background: #fff; border: 2px solid var(--red); border-radius: 14px; padding: 18px 18px 22px; margin-bottom: 14px; }
+.js .step, .js .rest { display: none; }
+.js .step.on, .js .rest.on { display: block; animation: come .22s cubic-bezier(.16, 1, .3, 1); }
+@keyframes come { from { opacity: .35; transform: translateY(8px); } }
+.pos { display: flex; justify-content: space-between; gap: 12px; font-size: 15.5px; color: var(--mid); }
+.pos b { color: var(--ink); }
+.seg { display: none; }
+.js .seg { display: flex; gap: 4px; margin: 10px 0 20px; }
+.seg i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.seg i.d { background: var(--ink); }
+.seg i.c { background: var(--red); }
+.step h2, .rest h2 { font-size: 27px; line-height: 1.18; letter-spacing: -.3px; }
+.when { font-size: 19px; font-weight: 700; color: var(--red); margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+.when span { font-weight: 400; font-size: 17px; color: var(--mid); }
+.what { margin-top: 12px; }
+.past { background: #fdf8ec; border: 1px solid #e2cb98; border-radius: 10px; padding: 9px 13px; margin: 0 0 16px; color: var(--wait); font-weight: 600; font-size: 16px; }
+.note { background: #fdf8ec; border: 1px solid #e2cb98; border-radius: 10px; padding: 11px 14px; margin-top: 16px; }
+.pts { margin-top: 12px; padding-left: 22px; }
+.pts li { padding: 3px 0 3px 2px; }
+.pts li::marker { color: var(--red); font-weight: 700; }
+.step .lab { margin: 20px 0 0; font-size: 19px; }
+.how { list-style: none; counter-reset: how; margin-top: 8px; }
+.how li { counter-increment: how; position: relative; padding: 7px 0 7px 40px; min-height: 40px; }
+.how li::before { content: counter(how); position: absolute; left: 0; top: 6px; width: 27px; height: 27px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center;
+  font-size: 15px; font-weight: 700; }
+.fin { display: grid; grid-template-columns: 24px 1fr; gap: 10px; margin-top: 22px; color: var(--ok); }
+.fin span { color: var(--ink); }
+.fin svg { width: 24px; height: 24px; stroke-width: 2.6; }
+.say { margin-top: 16px; padding: 11px 14px; background: var(--bg); border-radius: 10px; }
+.say b { font-weight: 600; font-size: 18px; }
+.take { margin-top: 14px; }
+.why { margin-top: 18px; color: var(--mid); }
+.part { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.part h3 { margin: 0 0 10px; font-size: 19px; }
+.part .to { font-weight: 400; color: var(--mid); }
+.msg { white-space: pre-wrap; overflow-wrap: anywhere; font: 16.5px/1.5 var(--font); background: #f0f6f1; border-radius: 10px; padding: 13px 15px; margin: 0; max-height: 15.5em; overflow: auto; overscroll-behavior: contain; }
+.msg.open { max-height: none; }
+.more { margin-top: 6px; border: 0; padding: 6px 2px; min-height: 40px; background: none; text-decoration: underline; text-underline-offset: 3px; font-size: 16px; }
+.more:hover { background: none; color: var(--red); }
+.blank { border-bottom: 2px solid var(--red); min-width: 3em; display: inline-block; text-align: center; }
+.blank.f { border-bottom-color: transparent; font-weight: 600; }
+.row { display: grid; gap: 10px; margin-top: 12px; }
+.row.two { grid-template-columns: 1fr auto; }
+.said { min-height: 1.5em; margin-top: 8px; font-size: 16px; color: var(--mid); }
+.said.ok { color: var(--ok); font-weight: 600; }
+.said.bad { color: var(--deep); font-weight: 600; }
+.act { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 26px; }
+html:not(.js) .act, html:not(.js) .row, html:not(.js) .more, html:not(.js) .units, html:not(.js) .fields, html:not(.js) .open { display: none; }
+
+
+.papers { list-style: none; border-top: 1px solid var(--line); }
+.papers li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.papers .n { flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; }
+.papers .n small { display: block; font-size: 15px; font-weight: 400; color: var(--mid); margin-top: 2px; }
+.papers button { flex: none; }
+.papers label { display: flex; align-items: center; gap: 13px; flex: 1; min-width: 0; min-height: 48px; cursor: pointer; }
+.papers input { width: 24px; height: 24px; margin: 0; flex: none; }
+.reads { display: grid; gap: 10px; margin-top: 16px; }
+.reads button { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; }
+.reads svg { width: 24px; height: 24px; color: var(--red); }
+
+
+.fields { display: grid; gap: 12px; margin-top: 16px; }
+.fields label { display: grid; gap: 4px; font-weight: 600; font-size: 16px; }
+.fields.days { grid-template-columns: repeat(3, 1fr); }
+input[type=text], input[type=number], input[type=url], input[type=time], input[type=date], input[type=search], select, textarea { font: 17px/1.3 var(--font); color: var(--ink); background: #fff;
+  border: 1px solid #8b9099; border-radius: 8px; padding: 11px 12px; min-height: 48px; width: 100%; min-width: 0; caret-color: var(--red); }
+input[type=time], input[type=date], input[type=search] { -webkit-appearance: none; appearance: none; text-align: left; }
+::-webkit-date-and-time-value { text-align: left; }
+textarea { display: block; line-height: 1.45; resize: vertical; }
+input[aria-invalid=true] { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+.units { margin-top: 16px; border-top: 1px solid var(--line); }
+.units fieldset { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 7px 0; }
+.units legend { float: left; font-weight: 600; margin-right: auto; }
+.units .nums { display: flex; gap: 8px; }
+.units label { position: relative; }
+.units input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.units span { display: grid; place-items: center; width: 52px; height: 48px; border: 1px solid #b9bdc4; border-radius: 10px; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.units input:hover + span { border-color: var(--ink); }
+.units input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.units input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+
+
+.after { padding: 6px 4px 0; }
+.after h3 { margin: 18px 0 4px; font-size: 18px; }
+.list { list-style: none; }
+.list li { border-bottom: 1px solid var(--line); }
+.list button { display: grid; grid-template-columns: 92px 1fr 24px; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 11px 2px; font-weight: 400; }
+.list button:hover { background: #e9ebee; }
+.list time { font-weight: 700; font-size: 15.5px; }
+.list .ok { width: 22px; height: 22px; color: var(--ok); stroke-width: 2.6; }
+.list .was { color: var(--mid); }
+.dayhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.dayhead span { font-size: 15.5px; font-weight: 400; color: var(--mid); white-space: nowrap; }
+.dayhead.is span { color: var(--red); font-weight: 600; }
+.wk { margin-top: 14px; }
+.wk summary { font-size: 19px; }
+.wk summary span { display: block; font-size: 15.5px; font-weight: 400; color: var(--mid); }
+.wk .dayhead { margin-top: 16px; font-size: 18.5px; }
+.wk > div > .dayhead:first-child { margin-top: 4px; }
+
+
+.flip { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0 16px; }
+.flip button { border-radius: 10px 0 0 10px; padding: 10px 6px; }
+.flip button + button { border-radius: 0 10px 10px 0; border-left: 0; }
+.flip button[aria-pressed=true] { color: #fff; background: var(--ink); border-color: var(--ink); }
+.dnav { display: grid; grid-template-columns: 56px 1fr 56px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.dnav button { display: grid; place-items: center; padding: 0; border: 0; background: none; }
+.dnav button:hover { background: var(--bg); }
+.dnav button svg { width: 26px; height: 26px; }
+.dd { position: relative; display: grid; justify-items: center; align-content: center; min-height: 66px; padding: 8px 2px 9px; }
+.view .dd h3 { margin: 0; font-size: 21px; text-align: center; }
+.dd > span { display: flex; align-items: center; gap: 6px; font-size: 16px; color: var(--mid); }
+.dd svg { width: 18px; height: 18px; }
+.dd input[type=date] { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+.dd:focus-within { outline: 3px solid var(--red); outline-offset: -2px; border-radius: 8px; }
+#dtoday { margin-top: 10px; }
+#where { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; margin-top: 12px; }
+.q { font-size: 18px; font-weight: 600; }
+#where > .red { width: 100%; margin-top: 12px; }
+#where .two + .q { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+#dwhich { margin-top: 16px; }
+.todo { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.todo:empty { display: none; }
+.todo li { display: grid; grid-template-columns: 50px 1fr; border-top: 1px solid var(--line); }
+.todo li:first-child { border-top: 0; }
+.tk { display: grid; place-items: center; cursor: pointer; }
+.tk input { width: 25px; height: 25px; margin: 0; accent-color: var(--ok); cursor: pointer; }
+.todo .tx { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-content: center; text-align: left; width: 100%; min-height: 56px; padding: 9px 14px 10px 2px; border: 0; border-radius: 0;
+  background: none; font-weight: 400; }
+.todo .tx:hover { background: var(--bg); }
+.tx time { font-weight: 700; font-size: 15.5px; }
+.tx small { grid-area: 1 / 2; font-size: 15px; color: var(--mid); }
+.tx .tt { grid-area: 2 / 1 / 3 / 3; overflow-wrap: anywhere; }
+.tx time:empty { display: none; }
+.tx time:empty + .tt + small { grid-column: 1 / 3; }
+.todo .x .tt { color: var(--mid); }
+#dbefore { margin: 0 0 12px; }
+#dbefore .todo { border-width: 1px 0; border-radius: 0; }
+#dallpart button { margin-top: 8px; }
+#dundo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+#dadd, #dvisit { margin-top: 12px; }
+#dform { display: grid; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 12px; }
+#dform label, .visit label, .filters label { display: grid; gap: 4px; font-weight: 600; font-size: 16px; }
+#dform .under, #dform .row, #dform .said { margin: 0; }
+#dform .small, .visit .small { justify-self: start; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.visit summary { overflow-wrap: anywhere; }
+.visit > div { display: grid; gap: 14px; padding-top: 2px; }
+.visit .said { margin: 0; min-height: 0; }
+#dnews { margin-top: 10px; }
+#dsent { margin-top: 4px; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.filters label:last-child { grid-column: 1 / -1; }
+#rsum { margin-top: 18px; }
+#rsum td:first-child { width: auto; overflow-wrap: anywhere; }
+#rsum td + td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.recs { list-style: none; margin-top: 12px; }
+.recs li { border-bottom: 1px solid var(--line); }
+.recs button { display: grid; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 11px 2px; font-weight: 400; }
+.recs button:hover { background: #e9ebee; }
+.recs b { font-weight: 600; }
+.recs span { font-size: 16px; color: var(--mid); overflow-wrap: anywhere; }
+
+
+.view h4, #lesson h4 { font-size: 17.5px; line-height: 1.3; margin: 20px 0 6px; }
+#jobs { margin-top: 12px; }
+#jobs .yours, #jobs .theirs { margin: 18px 0 4px; }
+.job summary { font-size: 19px; }
+.job summary span { display: block; font-size: 15.5px; font-weight: 400; color: var(--mid); }
+.skills { list-style: none; border-top: 1px solid var(--line); }
+.skills li { border-bottom: 1px solid var(--line); }
+.skills button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 11px 2px; font-weight: 400; }
+.skills button:hover { background: var(--bg); }
+.skills b { font-weight: 600; }
+.skills span { grid-column: 1; font-size: 16px; color: var(--mid); }
+.skills small { grid-column: 2; grid-row: 1; font-size: 15px; color: var(--mid); }
+.job .papers { border-top: 0; }
+.jobline { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.jobline > b { display: block; font-size: 16px; }
+.jobline > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.jobline .none { color: var(--mid); align-self: center; }
+button.chip { font-size: 16px; min-height: 42px; padding: 7px 14px; border-radius: 21px; }
+.files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.wk .table { margin-top: 10px; }
+.wk .line { margin-top: 12px; }
+.trained { margin-top: 18px; }
+.trained .under { margin-top: 4px; }
+.does { list-style: none; }
+.does li { padding: 11px 0; border-bottom: 1px solid var(--line); }
+.does li:last-child { border-bottom: 0; }
+.does h4 { margin: 0 0 2px; }
+.words { margin-top: 3px; }
+.pairs dt { font-weight: 600; padding-top: 11px; border-top: 1px solid var(--line); margin-top: 11px; }
+.pairs dt:first-child { border-top: 0; margin-top: 0; padding-top: 4px; }
+.pairs dt b { font-weight: 600; }
+.pairs dd { margin-top: 2px; }
+u.wait { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.waits { margin-top: 18px; padding: 11px 14px; border-radius: 10px; background: #fdf8ec; border: 1px solid #e2cb98; }
+.js #lessons { display: none; }
+.lesson { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 12px; }
+
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chips button { min-height: 46px; padding: 10px 16px; border-radius: 23px; font-size: 16px; }
+.chips button[aria-pressed=true] { color: #fff; background: var(--ink); border-color: var(--ink); }
+.pick { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 4; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(24, 26, 30, .12); padding: 10px 0; }
+.pick .wrap { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.pick .said { grid-column: 1 / -1; margin: 0; min-height: 0; font-size: 15.5px; }
+.pick .said:empty { display: none; }
+.picking #share { padding-bottom: 130px; }
+
+
+details { background: #fff; border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; }
+summary { list-style: none; cursor: pointer; font-weight: 600; padding: 13px 44px 13px 15px; position: relative; min-height: 48px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ''; position: absolute; right: 18px; top: 19px; width: 9px; height: 9px; border: solid var(--mid); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+details[open] summary::after { transform: rotate(225deg); top: 23px; }
+summary:hover { color: var(--red); }
+details > div { padding: 0 15px 15px; }
+details > .part { margin-top: 0; padding-top: 2px; border-top: 0; }
+.under + .table, .under + .papers { margin-top: 12px; }
+.table.half td:first-child { width: 62%; font-weight: 400; }
+.table.half td:last-child { font-weight: 600; }
+.table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.table th, .table td { text-align: left; vertical-align: top; padding: 9px 12px; border-top: 1px solid var(--line); }
+.table tr:first-child th, .table tr:first-child td { border-top: 0; }
+.table th { font-size: 15.5px; }
+.table td:first-child { font-weight: 600; width: 33%; }
+.table.min td:first-child { width: 86px; white-space: nowrap; }
+.table small { display: block; font-size: 16px; color: var(--mid); }
+.plan { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 10px; }
+.plan svg { display: block; width: 100%; height: auto; }
+.key { list-style: none; margin-top: 10px; display: grid; gap: 6px; }
+.key li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; }
+.key b { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 14px; }
+.key li:first-child b { background: var(--red); border-color: var(--red); color: #fff; }
+.foot { margin-top: 36px; font-size: 15px; color: var(--mid); }
+
+
+dialog { border: 0; padding: 0; margin: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #43474e; color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+dialog::backdrop { background: rgba(24, 26, 30, .7); }
+dialog header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; background: #fff; border-bottom: 3px solid var(--red); padding: calc(6px + env(safe-area-inset-top)) 12px 6px; }
+dialog h2 { font-size: 17px; line-height: 1.25; flex: 1; }
+dialog .hint { color: #fff; text-align: center; padding: 10px 16px 0; font-size: 16px; }
+dialog .sheets { display: grid; justify-items: center; gap: 12px; padding: 10px 0 24px; }
+dialog img { display: block; width: min(100vw, 1000px); height: auto; background: #fff; }
+dialog .low { display: flex; justify-content: center; padding: 0 12px 28px; }
+@media (min-width: 700px), (orientation: landscape) { dialog .hint { display: none; } }
+#lesson { background: #fff; }
+#lesson .wrap { padding: 16px 0 calc(28px + env(safe-area-inset-bottom)); }
+#lesson h3 { font-size: 19px; line-height: 1.3; margin: 26px 0 6px; }
+.goal { font-size: 19px; line-height: 1.35; font-weight: 600; margin-top: 8px; }
+.ready { list-style: none; }
+.ready li { padding: 3px 0 3px 18px; position: relative; }
+.ready li:first-child { padding-left: 0; }
+.ready li + li::before { content: ''; position: absolute; left: 2px; top: 13px; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.ready + .table { margin-top: 12px; }
+.part-of { display: block; }
+.turn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 30px; }
+.turn .next { grid-column: 2; }
+
+@media (min-width: 700px) {
+  body { font-size: 17.5px; }
+  .js body { padding-bottom: 96px; }
+  .view { padding-top: 26px; }
+  .step, .rest, .ask { padding: 26px 34px 32px; }
+  .step h2, .rest h2, .ask h2 { font-size: 32px; }
+  .view > .wrap > h2 { font-size: 34px; }
+  .ask .both { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .row.wide { grid-template-columns: auto auto; justify-content: start; }
+  .row.two { grid-template-columns: auto auto; justify-content: start; }
+  .act { grid-template-columns: auto auto; justify-content: start; }
+  .top img { height: 48px; }
+  .fields.days { grid-template-columns: repeat(6, 1fr); }
+  .tabs button { flex-direction: row; gap: 9px; font-size: 15.5px; min-height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+.js .view { display: block; }
+.bare body { padding-bottom: 24px; }
+#home, #whose { margin-left: auto; }
+#whose { font-size: 15.5px; color: var(--mid); text-align: right; }
+#line { background: #fdf8ec; border-top: 1px solid #e2cb98; }
+#line .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
+#line p { font-size: 15.5px; line-height: 1.35; font-weight: 600; color: var(--wait); }
+#line button { flex: none; }
+.tabs .wrap.n3 { grid-template-columns: repeat(3, 1fr); }
+.tabs .wrap.n5 { grid-template-columns: repeat(5, 1fr); }
+.tabs .wrap.n6 { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 379px) { .tabs .n6 button { font-size: 11px; letter-spacing: -.2px; padding-left: 0; padding-right: 0; } }
+.view h2 { font-size: 29px; line-height: 1.15; letter-spacing: -.4px; margin: 6px 0 8px; overflow-wrap: anywhere; }
+.view h2 + .dnav { margin-top: 14px; }
+.backline { margin: 0 0 14px; }
+#view > p + button { margin-top: 10px; }
+.chips + .filters, #ltext { margin-top: 16px; }
+.ask form { display: grid; gap: 14px; margin-top: 18px; }
+.ask label, .box label, .card label:not(.tick), #tform > label, #tform .duo label { display: grid; gap: 4px; font-weight: 600; font-size: 16px; }
+.ask .said, .card .said, .box .said { margin: 0; min-height: 0; }
+.ask .note { margin: 0 0 14px; }
+
+
+.view .focus { font-size: 24px; letter-spacing: -.3px; line-height: 1.2; margin: 22px 0 4px; }
+.focus small { display: block; font-size: 15.5px; font-weight: 600; color: var(--red); letter-spacing: 0; margin-bottom: 3px; }
+.goal { font-size: 18px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; margin-top: 12px; }
+.view .card h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 0 0 6px; font-size: 19px; overflow-wrap: anywhere; }
+.card h3 span { font-size: 16px; font-weight: 400; color: var(--mid); white-space: nowrap; }
+.card > button { margin-top: 10px; }
+.card > button.red { width: 100%; }
+.card form { display: grid; gap: 14px; margin-top: 8px; }
+.card .fin { margin-top: 4px; }
+.card .goal { font-size: 17px; margin: 0; }
+.card .row { margin-top: 12px; }
+.card .row.two { grid-template-columns: 1fr auto; }
+.card form .row { margin: 0; }
+.wait { font-style: normal; color: var(--wait); font-weight: 600; }
+.mins { list-style: none; }
+.mins li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.mins li:first-child { border-top: 0; }
+.mins .m { color: var(--red); font-variant-numeric: tabular-nums; }
+.sp { background: #f0f6f1; border-radius: 8px; padding: 7px 11px; margin-top: 6px; }
+.moves td:first-child { width: 108px; }
+.wk .moves { margin-top: 10px; }
+.wk .under { margin-top: 2px; }
+
+
+.sum { margin-top: 16px; font-size: 18px; }
+.units2 { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 12px; }
+.units2 li + li { border-top: 1px solid var(--line); }
+.units2 button { display: grid; gap: 4px; width: 100%; text-align: left; border: 0; border-radius: 0; padding: 12px 16px 13px; font-weight: 400; }
+.units2 b { font-size: 18px; }
+.units2 small { font-size: 15.5px; color: var(--mid); }
+.hs { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 16px; }
+.h { display: inline-flex; align-items: center; gap: 5px; color: var(--mid); }
+.h.yes { color: var(--ok); font-weight: 600; }
+.h svg { width: 19px; height: 19px; stroke-width: 2.6; }
+
+
+.own { border-top: 1px solid var(--line); margin-bottom: 14px; }
+#plist .recs { border-top: 1px solid var(--line); }
+.recs.plain li { padding: 10px 2px; display: grid; }
+.gapup { margin-top: 20px; }
+.fin.big { font-size: 19px; }
+.level { margin-top: 14px; color: var(--mid); }
+.level b { color: var(--ink); }
+.level + button, .fin.big + button { margin-top: 16px; width: 100%; }
+.lines { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
+.lines li { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 16px; }
+.lines li + li { border-top: 1px solid var(--line); }
+.lines small, .ln small, .ticks2 small { display: block; font-size: 15.5px; font-weight: 400; color: var(--mid); }
+.lines .no b { color: var(--mid); font-weight: 400; text-decoration: line-through; }
+.dots { display: inline-flex; gap: 5px; }
+.dots i { width: 15px; height: 15px; border: 2px solid #b9bdc4; border-radius: 4px; }
+.dots .y { background: var(--ok); border-color: var(--ok); }
+.seen h4 { margin: 0 !important; }
+.seen p { margin-top: 6px; overflow-wrap: anywhere; }
+.seen .under { margin-top: 0; }
+.g1 b { color: var(--ok); }
+.g0 b { color: var(--deep); }
+.box { display: grid; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 14px; }
+.box .part { margin-top: 4px; }
+.note button { margin-top: 8px; }
+.signs { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.signs li { display: grid; gap: 2px; padding: 12px 16px; }
+.signs li + li { border-top: 1px solid var(--line); }
+.signs span { color: var(--mid); font-size: 16px; }
+.signs .row { margin-top: 8px; grid-template-columns: auto auto; justify-content: start; }
+.signs .note { margin-top: 8px; }
+
+
+.tick { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; margin-top: 16px; cursor: pointer; }
+.tick input, .ticks2 input { width: 25px; height: 25px; margin: 0; accent-color: var(--ok); }
+.ln { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px 16px; margin-top: 12px; }
+.ln legend { float: left; width: 100%; font-size: 18.5px; font-weight: 600; }
+.ln legend + p { clear: both; color: var(--mid); }
+.ln.no { color: var(--mid); }
+.ln.no b { font-weight: 400; text-decoration: line-through; }
+.ln.open { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.three label, .days7 label { position: relative; }
+.three input, .days7 input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.three span { display: grid; justify-items: center; align-content: center; min-height: 62px; border: 1px solid #b9bdc4; border-radius: 10px; font-size: 15.5px; line-height: 1.2; }
+.three span b { font-size: 20px; }
+.three input:hover + span, .days7 input:hover + span { border-color: var(--ink); }
+.three input:focus-visible + span, .days7 input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+.three input:checked + span { color: #fff; font-weight: 600; background: var(--ink); border-color: var(--ink); }
+.three .m1 input:checked + span { background: var(--ok); border-color: var(--ok); }
+.days7 span { display: grid; place-items: center; min-height: 46px; padding: 8px 15px; border: 1px solid #b9bdc4; border-radius: 23px; font-size: 16px; font-weight: 600; background: #fff; }
+.days7 input:checked + span { color: #fff; background: var(--ink); border-color: var(--ink); }
+#card .say b { font-size: 17.5px; }
+#card .say { background: #f0f6f1; }
+#card .under .more { padding: 0 2px; min-height: 32px; margin: 0; }
+#card textarea { margin-top: 10px; }
+#card .act, #tform .act { margin-top: 14px; }
+#card .act .red, #tform .act .red { width: 100%; }
+#tform { display: grid; gap: 14px; margin-top: 14px; }
+#tform h4 { margin: 8px 0 -6px; }
+.ticks2 { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.ticks2 li + li { border-top: 1px solid var(--line); }
+.ticks2 label { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: center; padding: 11px 16px; min-height: 50px; cursor: pointer; }
+.under + .ticks2 { margin-top: 12px; }
+form > .ticks2 + .row { margin-top: 12px; }
+.marks td:first-child { width: 42%; font-weight: 400; }
+
+@media (min-width: 700px) {
+  .view h2 { font-size: 34px; }
+  .card > button.red, .level + button, .fin.big + button, #card .act .red, #tform .act .red { width: auto; min-width: 240px; }
+  .signs li { grid-template-columns: 1fr auto; align-items: center; }
+  .signs span { grid-column: 1; }
+  .signs .row { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  .signs .note { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.className = "js bare";</script>
+<noscript><p>Please open this page in Chrome or Safari.</p></noscript>
+<div class="wrap"><div class="ask" id="load"><h2>One moment</h2><p class="what">The page is being opened.</p></div></div>
+<div id="app"></div>
+<script>
+
+function record(conf, env) {
+  'use strict';
+  env = env || {};
+  var KEY = 'training-record-v1', COPY = 'training-record-copy-v1', ENDS = 6, MOST = 500, OVER = 120000, LONG = 9 * 86400000;
+  var store = env.store || window.localStorage, clock = env.clock || function () { return Date.now(); }, ask = env.fetch || function (u, o) { return fetch(u, o); };
+  var BASE = 'projects/' + conf.project + '/databases/(default)/documents', DB = (conf.db || 'https://firestore.googleapis.com') + '/v1/' + BASE;
+  var WHO = (conf.auth || 'https://identitytoolkit.googleapis.com') + '/v1/accounts:', AGAIN = (conf.again || 'https://securetoken.googleapis.com') + '/v1/token?key=' + conf.key;
+  var M = { out: [], bad: [] }, D = null, seen = {}, tok = null, hands = [], running = null, more = false, soon = 0, kept = true, trouble = '';
+  function read() {
+    var t = null;
+    if (!kept) return M;
+    try { t = JSON.parse(store.getItem(KEY)); } catch (e) { return M; }
+    M = t && typeof t === 'object' ? t : { out: [], bad: [] };
+    M.out = M.out || []; M.bad = M.bad || [];
+    return M;
+  }
+  function write(key, x) {
+    var t = JSON.stringify(x);
+    try { store.setItem(key, t); return true; } catch (e) {  }
+    if (key === COPY) return false;
+    try { store.removeItem(COPY); store.setItem(key, t); return true; } catch (e) { return false; }
+  }
+  function change(fn) { read(); fn(M); kept = write(KEY, M); seen = {}; }
+  function copy() {
+    if (D) return D;
+    try { D = JSON.parse(store.getItem(COPY)); } catch (e) { D = null; }
+    if (!D || !M.me || D.uid !== M.me.uid) D = { uid: M.me ? M.me.uid : '', docs: {}, since: {}, day: '', at: 0 };
+    return D;
+  }
+  function uid() { return clock().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function fire() { seen = {}; hands.forEach(function (fn) { fn(); }); }
+  function now() { return clock() + (Math.abs(M.skew || 0) > 300000 ? M.skew : 0); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function workday(ts) { var d = new Date((ts || now()) - ENDS * 3600000); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function time(t) { var s = t ? Date.parse(t) - clock() : NaN; if (!isNaN(s) && Math.abs(s - (M.skew || 0)) > 60000) change(function (m) { m.skew = s; }); }
+  function enc(v) {
+    if (v === null || v === undefined) return { nullValue: null };
+    if (typeof v === 'string') return { stringValue: v };
+    if (typeof v === 'boolean') return { booleanValue: v };
+    if (typeof v === 'number') return v % 1 ? { doubleValue: v } : { integerValue: String(v) };
+    if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
+    return { mapValue: { fields: fields(v) } };
+  }
+  function fields(o) { var r = {}; Object.keys(o).forEach(function (k) { r[k] = enc(o[k]); }); return r; }
+  function dec(v) {
+    if ('integerValue' in v) return +v.integerValue;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(dec);
+    if ('mapValue' in v) return plain(v.mapValue.fields || {});
+    return v[Object.keys(v)[0]];
+  }
+  function plain(f) { var r = {}; Object.keys(f).forEach(function (k) { r[k] = dec(f[k]); }); return r; }
+  function body(w) {
+    var o = { update: { name: BASE + '/' + w.k + '/' + w.id, fields: fields(w.f) }, updateTransforms: [{ fieldPath: 'c', setToServerValue: 'REQUEST_TIME' }] };
+    if (w.h === 'new') o.currentDocument = { exists: false };
+    if (Array.isArray(w.h)) { o.updateMask = { fieldPaths: w.h }; o.currentDocument = { exists: true }; }
+    return o;
+  }
+  function err(why) { var e = new Error(why); e.why = why; return e; }
+  function call(url, method, data, head) {
+    var o = { method: method, headers: head || {} };
+    if (data) { o.body = typeof data === 'string' ? data : JSON.stringify(data); o.headers['Content-Type'] = typeof data === 'string' ? 'application/x-www-form-urlencoded' : 'application/json'; }
+    if (window_abort()) o.signal = AbortSignal.timeout(25000);
+    return ask(url, o).then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { j = null; } return { s: r.status, j: j }; }); }, function () { throw err('net'); })
+      .catch(function (e) { throw e.why ? e : err('net'); });
+  }
+  function window_abort() { return typeof AbortSignal !== 'undefined' && !!AbortSignal.timeout; }
+  function token() {
+    if (tok && tok.until > clock() + 60000) return Promise.resolve(tok.id);
+    if (!M.rt) return Promise.reject(err('out'));
+    return call(AGAIN, 'POST', 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(M.rt)).then(function (r) {
+      if (r.s === 200) {
+        tok = { id: r.j.id_token, until: clock() + r.j.expires_in * 1000 };
+        if (r.j.refresh_token !== M.rt) change(function (m) { m.rt = r.j.refresh_token; });
+        return tok.id;
+      }
+      if (r.s === 429 || r.s >= 500) throw err('later');
+      throw err('off');
+    });
+  }
+  function db(path, method, data, second) {
+    return token().then(function (t) { return call(DB + path, method, data, { Authorization: 'Bearer ' + t }); }).then(function (r) {
+      if (r.s === 401 && !second) { tok = null; return db(path, method, data, true); }
+      if (r.s === 401 || r.s === 429 || r.s >= 500) throw err('later');
+      return r;
+    });
+  }
+  function person(x) { return x.p || x.k || x.r + ' ' + x.n; }
+  function size(x) { return x.out.length + x.bad.length; }
+  function aside(m) {
+    var x = { me: m.me, at: clock(), out: m.out.filter(function (y) { return y.w[0].k !== 'seen'; }), bad: m.bad };
+    if (m.me && size(x)) m.left = (m.left || []).concat(x);
+    m.out = []; m.bad = [];
+  }
+  function fresh(x) { return clock() - x.at < LONG; }
+  function takeBack(m) {
+    function own(x) {
+      x.w.forEach(function (w) { w.f.w = m.me.uid; if (w.f.wn !== undefined) w.f.wn = m.me.n; if (w.f.wr !== undefined) w.f.wr = m.me.r; });
+      return x;
+    }
+    (m.left || []).forEach(function (x) { if (person(x.me) === person(m.me) && fresh(x)) ['out', 'bad'].forEach(function (k) { m[k] = m[k].concat(x[k].map(own)); }); });
+    m.left = (m.left || []).filter(function (x) { return person(x.me) !== person(m.me) && fresh(x); });
+  }
+  function digitsOf(code) { return String(code || '').replace(/\D/g, ''); }
+  function mine(code) { return !!M.me && !!M.no && M.no === digitsOf(code).slice(0, 4); }
+  function signIn(code, second) {
+    var c = digitsOf(code);
+    if (c.length !== 12) return Promise.reject(err('form'));
+    read();
+    if (mine(c)) return sync().then(function () { if (!M.me) throw err('off'); return M.me; });
+    return call(WHO + 'signInWithPassword?key=' + conf.key, 'POST', { email: c.slice(0, 4) + '@' + conf.mail, password: c.slice(4), returnSecureToken: true }).then(function (r) {
+      var what = r.j && r.j.error ? String(r.j.error.message) : '';
+      if (r.s !== 200) throw err(/TOO_MANY/.test(what) ? 'wait' : /DISABLED/.test(what) ? 'off' : r.s >= 500 ? 'later' : 'wrong');
+      read();
+      return call(DB + '/access/' + r.j.localId, 'GET', null, { Authorization: 'Bearer ' + r.j.idToken }).then(function (a) {
+        var who = a.s === 200 ? plain(a.j.fields) : null, same = M.me && M.me.uid === r.j.localId;
+        if (a.s >= 500 || a.s === 429) throw err('later');
+        if (!who || who.on !== true) throw err('off');
+        if (M.me && !same && M.out.length && person(M.me) !== person(who)) {
+          if (second) throw err('waiting');
+          return sync().then(function () { return signIn(code, true); });
+        }
+        who.uid = r.j.localId;
+        tok = { id: r.j.idToken, until: clock() + r.j.expiresIn * 1000 };
+        change(function (m) { if (!same) { aside(m); m.saw = ''; } m.me = who; m.no = c.slice(0, 4); m.rt = r.j.refreshToken; m.why = ''; takeBack(m); });
+        if (!same) { D = null; try { store.removeItem(COPY); } catch (e) {  } }
+        fire();
+        return sync().then(function () { return who; });
+      });
+    });
+  }
+  function signOut(why) {
+    change(function (m) { if (why) aside(m); m.me = null; m.no = m.saw = m.rt = ''; m.out = []; m.bad = []; m.why = why || ''; });
+    D = tok = null;
+    try { store.removeItem(COPY); } catch (e) {  }
+    fire();
+  }
+  function digits(n) { var a = new Uint32Array(n), t = ''; crypto.getRandomValues(a); a.forEach(function (x) { t += x % 10; }); return t; }
+  function invite(f, old) {
+    var n = digits(4), s = digits(8);
+    return call(WHO + 'signUp?key=' + conf.key, 'POST', { email: n + '@' + conf.mail, password: s, returnSecureToken: true }).then(function (r) {
+      if (r.s !== 200) { if (r.j && r.j.error && /EMAIL_EXISTS/.test(r.j.error.message)) return invite(f, old); throw err(r.s === 429 || r.s >= 500 ? 'later' : 'refused'); }
+      var list = [{ k: 'access', id: r.j.localId, h: 'new', f: assign({}, f, { on: true, w: M.me.uid }) }];
+      (old || []).forEach(function (id) { list.push({ k: 'access', id: id, h: ['on', 'w'], f: { on: false, w: M.me.uid } }); });
+      return db(':commit', 'POST', { writes: list.map(body) }).then(function (x) {
+        if (x.s !== 200) throw err('refused');
+        list.forEach(function (w) { landed(w, x.j.commitTime); });
+        write(COPY, copy()); fire();
+        return n + s;
+      });
+    });
+  }
+  function assign(a) { Array.prototype.slice.call(arguments, 1).forEach(function (b) { Object.keys(b || {}).forEach(function (k) { a[k] = b[k]; }); }); return a; }
+  function put(kind, id, f, how) {
+    var list = Array.isArray(kind) ? kind : [{ k: kind, id: id, f: f, h: how || 'set' }];
+    list.forEach(function (w) { if (w.f.w === undefined && w.k !== 'rounds') w.f.w = M.me.uid; if (Array.isArray(w.h) && w.h.indexOf('w') < 0 && w.k !== 'rounds') w.h = w.h.concat('w'); });
+    change(function (m) {
+      var one = list[0], i = list.length > 1 || one.h === 'new' ? -1 : m.out.map(function (x) { return x.w.length === 1 && x.w[0].k === one.k && x.w[0].id === one.id && x.w[0].h !== 'new'; }).lastIndexOf(true), old = i < 0 ? null : m.out[i].w[0];
+      if (old && one.h !== 'set') { one.f = assign({}, old.f, one.f); one.h = old.h === 'set' ? 'set' : old.h.concat(one.h.filter(function (k) { return old.h.indexOf(k) < 0; })); }
+      if (old) m.out.splice(i, 1);
+      m.out.push({ e: uid(), at: now(), w: list });
+    });
+    fire();
+    later(env.quiet ? -1 : 1500);
+    return kept;
+  }
+  function opened() {
+    var m = M.me, d = workday(), old = m && table('seen')[m.uid];
+    if (!m || m.r === 'copy' || M.saw === d) return;
+    change(function (x) { x.saw = d; });
+    if (!old || old.d !== d) put('seen', m.uid, { d: d });
+  }
+  function landed(w, c) { var k = copy().docs[w.k] = copy().docs[w.k] || {}; k[w.id] = assign({}, w.h === 'set' || w.h === 'new' ? {} : k[w.id], w.f, { c: c }); seen = {}; }
+  function gone(one) { change(function (m) { m.out = m.out.filter(function (x) { return x.e !== one.e; }); }); }
+  function there(one) {
+    if (!one.w.every(function (w) { return w.h === 'new'; })) return Promise.resolve(false);
+    return Promise.all(one.w.map(function (w) { return db('/' + w.k + '/' + w.id, 'GET'); })).then(function (all) {
+      return all.every(function (r, i) { var f = r.s === 200 ? plain(r.j.fields) : null; return f && f.w === M.me.uid && f.i === one.w[i].f.i; });
+    });
+  }
+  function send() {
+    var one = read().out[0];
+    if (!one) return Promise.resolve();
+    return db(':commit', 'POST', { writes: one.w.map(body) }).then(function (r) {
+      if (r.s === 200) { time(r.j.commitTime); one.w.forEach(function (w) { landed(w, r.j.commitTime); }); gone(one); return send(); }
+      return there(one).then(function (yes) {
+        if (yes) one.w.forEach(function (w) { landed(w, new Date(now()).toISOString()); });
+        else change(function (m) { m.bad.push(assign({ why: r.s }, one)); });
+        gone(one);
+        return send();
+      });
+    });
+  }
+  function wants() {
+    var me = M.me, u = ['u', me.u], unit = ['v', 'unit'], own = ['k', me.k], all = [['people', []], ['rounds', []], ['huddles', []], ['trainings', []], ['access', []], ['seen', []]];
+    if (me.r === 'leader') return [['people', [u, unit]], ['rounds', [u, unit]], ['huddles', [u]], ['trainings', [u]]].concat(me.p ? [['rounds', [['p', me.p]], 1]] : []);
+    return all.concat(me.r !== 'trainer' ? [['diary', []]] : me.k ? [['diary', [own]], ['tasks', [own]], ['steps', [own], 1]] : [], me.r === 'copy' ? [['tasks', []], ['steps', []]] : []);
+  }
+  function fetchOne(q) {
+    var kind = q[0], whole = q[2], from = whole ? '' : copy().since[kind] || '', got = {}, d = copy();
+    function page(after) {
+      var f = q[1].map(function (x) { return { fieldFilter: { field: { fieldPath: x[0] }, op: 'EQUAL', value: enc(x[1]) } }; }), s = { from: [{ collectionId: kind }], limit: MOST };
+      if (after) f.push({ fieldFilter: { field: { fieldPath: 'c' }, op: 'GREATER_THAN_OR_EQUAL', value: { timestampValue: after } } });
+      if (f.length) s.where = f.length === 1 ? f[0] : { compositeFilter: { op: 'AND', filters: f } };
+      if (!whole) s.orderBy = [{ field: { fieldPath: 'c' }, direction: 'ASCENDING' }];
+      return db(':runQuery', 'POST', { structuredQuery: s }).then(function (r) {
+        if (r.s !== 200 || !Array.isArray(r.j)) throw err('later');
+        var fresh = 0, last = after, at = '';
+        r.j.forEach(function (x) {
+          at = x.readTime || at;
+          if (!x.document) return;
+          var id = x.document.name.split('/').pop();
+          if (!got[id]) fresh += 1;
+          got[id] = plain(x.document.fields); last = got[id].c;
+        });
+        time(at);
+        return r.j.length >= MOST && fresh && !whole ? page(last) : at;
+      });
+    }
+    return page(from).then(function (at) {
+      if (d !== D) return;
+      d.docs[kind] = from || whole ? assign(d.docs[kind] || {}, got) : got;
+      if (!whole && at) d.since[kind] = new Date(Date.parse(at) - OVER).toISOString();
+    });
+  }
+  function ownPerson() {
+    if (M.me.r !== 'leader' || !M.me.p) return Promise.resolve();
+    return db('/people/' + M.me.p, 'GET').then(function (r) { if (r.s === 200 && D) (D.docs.people = D.docs.people || {})[M.me.p] = plain(r.j.fields); });
+  }
+  function round() {
+    read();
+    if (!M.me) return Promise.resolve(false);
+    return db('/access/' + M.me.uid, 'GET').then(function (r) {
+      var a = r.s === 200 ? plain(r.j.fields) : null, old = M.me;
+      if (!a || a.on !== true) throw err('off');
+      if (['n', 'r', 'u', 'p', 'k'].some(function (k) { return a[k] !== old[k]; })) {
+        a.uid = old.uid; change(function (m) { m.me = a; });
+        if (a.r !== old.r || a.u !== old.u) D = { uid: a.uid, docs: {}, since: {}, day: '', at: 0 };
+      }
+      return send();
+    }).then(function () {
+      var d = copy(), today = workday();
+      if (d.day !== today) { delete d.since.people; delete d.since.access; }
+      return Promise.all(wants().map(fetchOne)).then(ownPerson).then(function () {
+        if (d !== D) return;
+        d.day = today; d.at = clock(); write(COPY, d);
+      });
+    }).then(function () { trouble = ''; return true; }, function (e) {
+      if (e.why === 'off') { signOut('off'); return false; }
+      trouble = e.why || 'later';
+      if (!e.why && typeof console !== 'undefined') console.error(e);
+      return false;
+    });
+  }
+  function sync() {
+    clearTimeout(soon); soon = 0;
+    if (running) { more = true; return running; }
+    var locks = !env.store && typeof navigator !== 'undefined' && navigator.locks;
+    running = (locks ? navigator.locks.request('training-record', round) : round()).then(function (ok) {
+      running = null;
+      fire();
+      if (more) { more = false; return sync(); }
+      return ok;
+    });
+    return running;
+  }
+  function later(ms) { if (ms < 0) return; clearTimeout(soon); soon = setTimeout(sync, ms); }
+  function table(kind) {
+    if (seen[kind]) return seen[kind];
+    var t = {}, docs = M.me ? copy().docs[kind] || {} : {};
+    Object.keys(docs).forEach(function (id) { t[id] = assign({ id: id }, docs[id]); });
+    M.out.forEach(function (x) { x.w.forEach(function (w) { if (w.k === kind) t[w.id] = assign(w.h === 'set' || w.h === 'new' ? {} : t[w.id] || {}, w.f, { id: w.id, waits: true }); }); });
+    return (seen[kind] = t);
+  }
+
+  read();
+  if (M.left && !M.left.every(fresh)) change(function (m) { m.left = m.left.filter(fresh); });
+  if (!env.store) {
+    window.addEventListener('storage', function (ev) { if (ev.key === KEY || ev.key === COPY || ev.key === null) { read(); if (ev.key !== KEY) D = null; fire(); } });
+    window.addEventListener('online', function () { later(300); });
+    document.addEventListener('visibilitychange', function () { if (M.me) { if (document.visibilityState === 'visible') later(200); else if (M.out.length) sync(); } });
+    setInterval(function () { if (M.me && document.visibilityState === 'visible') sync(); }, 240000);
+  }
+  return {
+    me: function () { return M.me || null; }, why: function () { return M.why || ''; }, signIn: signIn, signOut: signOut, mine: mine, opened: opened, invite: invite, uid: uid,
+    put: put, sync: sync, now: now, workday: workday, on: function (fn) { hands.push(fn); },
+    one: function (kind, id) { return table(kind)[id] || null; },
+    all: function (kind) { var t = table(kind); return Object.keys(t).map(function (id) { return t[id]; }); },
+    state: function () { return { waiting: M.out.length, left: (M.left || []).reduce(function (n, x) { return n + size(x); }, 0), bad: M.bad.slice(), at: D ? D.at : 0, trouble: trouble, kept: kept, skew: M.skew || 0 }; },
+    retry: function () { change(function (m) { m.out = m.out.concat(m.bad.map(function (x) { delete x.why; return x; })); m.bad = []; }); fire(); return sync(); },
+    forget: function (e) { change(function (m) { m.bad = m.bad.filter(function (x) { return x.e !== e; }); }); fire(); }
+  };
+}
+
+
+function team(D, source) {
+  'use strict';
+  var R = record(D.record), W = D.words, main = one('#view'), V = { v: 'today' }, last = '', F = {}, weeks = {}, fresh = null, listed = '', DRAFT = 'training-record-draft-v1', SKIP = 'training-record-skip-v1';
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var UNIT = {}; W.units.forEach(function (u) { UNIT[u.id] = u; });
+  var WHY = { form: 'The code has 12 digits. Please look at it once more.', wrong: 'This code is not right, or a newer one replaced it. Take the newest link you were sent.',
+    off: 'This sign-in was replaced by a newer one, or switched off. Press the newest link in your chat. There is none? Ask ' + W.names.ask + '.', wait: 'Too many tries. Please wait ten minutes, then press your link once more.',
+    net: 'No internet. Please try again when the phone is online.', later: 'The record does not answer. Please try again in a few minutes.', waiting: 'On this phone something still waits to be sent. Go online with it first, then sign in.' };
+  function one(s, r) { return (r || document).querySelector(s); }
+  function all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(t) { return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function date(d) { return new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)); }
+  function iso(x) { return x.getFullYear() + '-' + two(x.getMonth() + 1) + '-' + two(x.getDate()); }
+  function add(d, n) { var x = date(d); x.setDate(x.getDate() + n); return iso(x); }
+  function gap(a, b) { return Math.round((date(b) - date(a)) / 86400000); }
+  function long(d) { var x = date(d), y = x.getFullYear(); return DAYS[x.getDay()] + ' ' + x.getDate() + ' ' + MONTHS[x.getMonth()] + (y === date(R.workday()).getFullYear() ? '' : ' ' + y); }
+  function near(d) { var n = gap(R.workday(), d); return n === 0 ? 'Today' : n === -1 ? 'Yesterday' : n === 1 ? 'Tomorrow' : long(d); }
+  function low(t) { return /^(Today|Yesterday|Tomorrow)/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : 'on ' + t; }
+  function hour(ts) { var x = new Date(ts), h = x.getHours(); return (h % 12 || 12) + ':' + two(x.getMinutes()) + (h < 12 ? ' AM' : ' PM'); }
+  function way() { return R.state().trouble || navigator.onLine === false ? 'Waits for internet' : 'On its way'; }
+  function many(n, word, more) { return n + ' ' + (n === 1 ? word : more || word + 's'); }
+  function by(f) { return function (a, b) { var x = f(a), y = f(b); return x < y ? -1 : x > y ? 1 : 0; }; }
+  function btn(act, text, more, cls) { return '<button type="button" data-do="' + act + '"' + (cls ? ' class="' + cls + '"' : '') + ' ' + (more || '') + '>' + text + '</button>'; }
+  function back(text) { return '<p class="backline">' + btn('back', text || 'Back', '', 'small') + '</p>'; }
+  function local(key) { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } }
+  function keep(key, x) { try { localStorage.setItem(key, JSON.stringify(x)); return true; } catch (e) { return false; } }
+  function say(t) { one('#say').textContent = ''; setTimeout(function () { one('#say').textContent = t; }, 60); }
+  function me() { return R.me(); }
+  function trains() { return me().r === 'head' || me().r === 'trainer'; }
+  function unit() { return me().r === 'leader' ? me().u : V.u || ''; }
+  function people(u) { return R.all('people').filter(function (p) { return p.on && (!u || p.u === u); }).sort(by(function (p) { return p.n.toLowerCase(); })); }
+  function name(id) { var p = R.one('people', id); return p ? p.n : 'Somebody'; }
+  function rounds(p) {
+    var mine = R.all('rounds').filter(function (r) { return r.p === p; }), gone = {};
+    mine.forEach(function (r) { if (r.x) gone[r.x] = 1; });
+    return mine.filter(function (r) { return !gone[r.id]; }).sort(by(function (r) { return r.d + ' ' + (1e15 + r.i); }));
+  }
+  function state(p) {
+    var card = W.cards[p.j], list = rounds(p.id).filter(function (r) { return r.k === p.j; }), out = { n: list.length, done: '', due: '', last: list.length ? list[list.length - 1].d : '' };
+    out.lines = card.p.map(function (x, i) { return { i: i, no: p.x.indexOf(i) >= 0, ok: 0, days: {}, who: {}, due: '', seen: '' }; });
+    function ready(l) { return l.no || (l.ok >= 3 && Object.keys(l.days).length >= 2 && Object.keys(l.who).length >= 2); }
+    list.forEach(function (r) {
+      out.lines.forEach(function (l, i) {
+        var m = r.m.charAt(i);
+        if (m === '1') { l.ok += 1; l.days[r.d] = 1; l.who[r.wn] = 1; l.due = ''; }
+        if (m === '0') l.due = r.f || r.d;
+        if (m === '1' || m === '0') l.seen = m + r.d;
+      });
+      if (!out.done && out.lines.every(ready) && out.lines.some(function (l) { return !l.no; })) out.done = r.d;
+    });
+    out.lines.forEach(function (l) { if (l.due && !l.no && (!out.due || l.due < out.due)) out.due = l.due; });
+    return out;
+  }
+  function watchList(u) {
+    var day = R.workday(), skip = local(SKIP), off = skip.d === day ? skip.ids : {};
+    return people(u).filter(function (p) { return p.v === 'unit' && p.id !== me().p && !off[p.id] && !(p.s && day < add(p.s, 3)); }).map(function (p) {
+      var s = state(p), again = s.due && s.due <= day, young = p.s && gap(p.s, day) <= 30;
+      return { p: p, s: s, k: again ? '0' + s.due : !s.n && young ? '1' + p.s : !s.n ? '2' : (s.done ? '4' : '3') + s.last,
+        why: again ? 'Look again: ' + s.lines.filter(function (l) { return !l.no && l.due && l.due <= day; }).map(function (l) { return '"' + W.cards[p.j].p[l.i][0] + '"'; }).join(', ') :
+          !s.n && young ? 'New here since ' + long(p.s) : !s.n ? 'Not watched yet' : 'Last watched ' + low(near(s.last)) };
+    }).filter(function (x) { return x.s.last !== day; }).sort(by(function (x) { return x.k + ' ' + x.p.n.toLowerCase(); }));
+  }
+  function weekOf(d) { return W.weeks.filter(function (w) { return d >= w.a && d <= add(w.a, 6); })[0] || null; }
+  function dayWords(d, u) {
+    var w = weekOf(d), k = w ? w.n + ' ' + u : '';
+    if (!w) return '';
+    if (!weeks[k]) {
+      weeks[k] = 'load';
+      source.week(w.n, u).then(function (x) { weeks[k] = x; }, function () { weeks[k] = 'net'; setTimeout(function () { if (weeks[k] === 'net') delete weeks[k]; }, 20000); }).then(quiet);
+    }
+    return typeof weeks[k] === 'string' ? weeks[k] : weeks[k][gap(w.a, d)];
+  }
+  function held(u, d, n) { return R.one('huddles', u + '_' + d + '_' + n); }
+  function trainingsOf(u, d) { return R.all('trainings').filter(function (t) { return t.on && t.u === u && (!d || t.d === d); }); }
+  function moves(rows) { return '<table class="table moves">' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }
+  function fold(key, title, line, body) { return '<details class="wk" data-k="' + key + '"><summary>' + title + (line ? '<span>' + line + '</span>' : '') + '</summary><div>' + body + '</div></details>'; }
+  function wordsHtml(x, d) {
+    if (x === 'load') return '<p class="under">One moment, the words are coming.</p>';
+    if (x === 'net') return '<p class="note">The words of this week are not on this phone yet. Open the page once with internet.</p>';
+    if (!x) return '<p class="under">' + (d < W.weeks[0].a ? 'The words of this day stand in the start file of the unit: "Pehla salaam".' : 'The words of this week are not written yet. They come here by themselves.') + '</p>';
+    return '<p class="goal">' + x.g + '</p>'
+      + fold('say', 'What you do and say', 'Minute by minute', (x.ready.length ? '<h4>Have ready</h4><ul class="pts">' + x.ready.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' : '')
+        + '<h4>The huddle</h4><ol class="mins">' + x.rows.map(function (r) { return '<li><b class="m">' + r[0] + '</b><div><b>' + r[1] + '</b><p>' + r[2] + '</p>' + r[3].map(function (s) { return '<p class="sp">' + s + '</p>'; }).join('') + '</div></li>'; }).join('')
+        + '</ol>' + moves(x.end))
+      + x.p.map(function (p, i) { return fold('part' + i, p.t, '', (p.h ? '<p class="under">' + p.h + '</p>' : '') + moves(p.m)); }).join('');
+  }
+  function heldHtml(u, d, n, title, at) {
+    var h = held(u, d, n), open = V.held === n, can = d <= R.workday() && gap(d, R.workday()) <= 8, f = F.held || {};
+    return '<section class="card"><h3>' + title + ' <span>' + at + '</span></h3>' + (open ?
+      '<form data-do="heldsave" data-n="' + n + '" novalidate><div class="duo"><label>How many people?<input type="number" inputmode="numeric" min="0" max="60" name="q" value="' + esc(f.q) + '"></label><label>Who led it?<input type="text" name="l" maxlength="60" autocomplete="off" value="'
+      + esc(f.l) + '"></label></div><p class="said bad" hidden></p><div class="row two"><button type="submit" class="red">Save</button>' + btn('heldshut', 'Close') + '</div></form>' :
+      h ? '<p class="fin">' + D.tick + '<span><b>Held.</b> ' + many(h.q, 'person', 'people') + ', led by ' + esc(h.l) + '.' + (h.waits ? ' <i class="wait">' + way() + '.</i>' : '') + '</span></p>' + (can ? btn('held', 'Change it', 'data-n="' + n + '"', 'small') : '') :
+        can ? btn('held', 'It was held', 'data-n="' + n + '"', 'red') : '<p class="under">' + (d > R.workday() ? 'Still to come.' : 'Nothing was written down.') + '</p>') + '</section>';
+  }
+  function trainingHtml(u, d, x) {
+    var list = trainingsOf(u, d), ids = {}, w = weekOf(d);
+    if (!(x && x.x) && !list.length) return '';
+    list.forEach(function (t) { t.ids.forEach(function (i) { ids[i] = 1; }); });
+    var team = people(u), not = team.filter(function (p) { return !ids[p.id] && p.v === 'unit'; }), n = team.filter(function (p) { return ids[p.id]; }).length;
+    return '<section class="card"><h3>Training <span>' + (x && x.x ? x.x : '') + '</span></h3><p class="goal">' + esc(list.length ? list[0].t : '') + (list.length ? '' : w ? w.t : '') + '</p>'
+      + (list.length ? '<p class="fin">' + D.tick + '<span><b>Held.</b> ' + many(n, 'person was', 'people were') + ' there.</span></p>' + (not.length ? fold('not', 'Not there: ' + not.length, 'They get the same practice later', '<ul class="pts">' + not.map(function (p) { return '<li>' + esc(p.n) + ', ' + W.short[p.j] + '</li>'; }).join('') + '</ul>') : '') :
+        '<p class="under">' + (trains() ? 'Nobody has written down yet who was there.' : 'The trainers write down who was there.') + '</p>')
+      + (trains() ? btn('train', list.length ? 'Who was there' : 'Write down who was there', 'data-u="' + u + '" data-d="' + d + '"', 'small') : '') + '</section>';
+  }
+  function dayNav(d) {
+    return '<div class="dnav">' + btn('day', D.prev, 'data-n="-1" aria-label="The day before"') + '<div class="dd"><h3>' + near(d) + '</h3><span>' + (/^(Today|Yester|Tomor)/.test(near(d)) ? long(d) : '') + '</span></div>'
+      + btn('day', D.next, 'data-n="1" aria-label="The day after"' + (gap(R.workday(), d) >= 7 ? ' disabled' : '')) + '</div>';
+  }
+  var VIEWS = {
+    today: function () {
+      var u = unit(), d = V.d || R.workday();
+      if (!u) return units(d);
+      var x = dayWords(d, u), here = d === R.workday(), U = UNIT[u], o = trains() ? back('All units') : '';
+      o += '<h2>' + U.n + '</h2>' + dayNav(d);
+      o += '<h3 class="focus">' + (x && x.t ? '<small>The focus of the day</small>' + x.t : 'The huddle') + '</h3>' + wordsHtml(x, d);
+      o += heldHtml(u, d, 1, 'First huddle', x && x.a || U.a);
+      if (!x || !x.g || x.b) o += heldHtml(u, d, 2, 'Second huddle', x && x.b || U.b);
+      o += trainingHtml(u, d, x);
+      return o + (here ? watchHtml(u) : '');
+    },
+    people: function () {
+      var f = V.f || {}, chips = me().r === 'leader' ? '' : '<div class="chips">' + W.units.map(function (u) { return btn('pu', u.n, 'data-u="' + u.id + '" aria-pressed="' + (f.u === u.id) + '"'); }).join('') + '</div>';
+      var mine = me().p && R.one('people', me().p);
+      return '<h2>People</h2>' + (mine ? '<ul class="recs own">' + row(mine, 'My own card') + '</ul>' : '') + chips + '<div class="filters"><label>A name<input type="search" id="find" autocomplete="off" value="' + esc(f.t) + '"></label></div><div id="plist">' + peopleList() + '</div>'
+        + (trains() ? '<p class="gapup">' + btn('new', 'Add a colleague') + '</p>' : '');
+    },
+    one: function () {
+      var p = R.one('people', V.p);
+      if (!p) return back() + '<p class="under">This person is not on the list any more.</p>';
+      var s = state(p), card = W.cards[p.j], mine = p.id === me().p, may = !mine && (trains() || p.v === 'unit'), list = rounds(p.id).slice().reverse();
+      var o = back() + '<h2>' + esc(p.n) + '</h2><p class="lead">' + card.j + ', ' + UNIT[p.u].n + (p.s ? '. New since ' + long(p.s) : '') + '</p>';
+      if (V.edit === 'p') return o + personForm(p);
+      o += s.done ? '<p class="fin big">' + D.tick + '<span><b>Signed off</b> on ' + long(s.done) + '.</span></p>' : '<p class="level"><b>Learning.</b> ' + W.say.signed + '</p>';
+      if (may && p.on) o += R.workday() >= W.starts ? btn('watch', s.last === R.workday() ? 'Watch once more today' : 'Watch this person now', 'data-p="' + p.id + '"', s.last === R.workday() ? '' : 'red') : '<p class="note">The cards start on ' + long(W.starts) + '.</p>';
+      o += '<h3>Line by line</h3>';
+      if (V.edit === 'x') o += '<form data-do="xsave" novalidate><p class="under">Tick what is never this person\'s work. Do it together, on the first day.</p><ul class="ticks2">' + card.p.map(function (x, i) {
+        return '<li><label><input type="checkbox" name="x" value="' + i + '"' + (p.x.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + x[0] + '</span></label></li>'; }).join('') + '</ul><div class="row two"><button type="submit" class="red">Save</button>' + btn('shut', 'Close') + '</div></form>';
+      else o += '<ul class="lines">' + s.lines.map(function (l) { return lineHtml(card.p[l.i], l); }).join('') + '</ul>' + (may ? btn('edit', 'A line is never this person\'s work', 'data-e="x"', 'small') : '');
+      o += '<h3>' + W.say.next + '</h3>' + (V.edit === 'g' ? '<form data-do="gsave" novalidate><textarea name="g" rows="3" maxlength="200" aria-label="' + W.say.next + '">' + esc(p.g) + '</textarea><div class="row two"><button type="submit" class="red">Save</button>' + btn('shut', 'Close') + '</div></form>' :
+        '<p>' + (p.g ? esc(p.g) : '<span class="under">Nothing is written here yet.</span>') + '</p>' + (may ? btn('edit', p.g ? 'Change it' : 'Write it down', 'data-e="g"', 'small') : ''));
+      o += '<h3>What was seen</h3>' + (list.length ? list.map(roundHtml).join('') : '<p class="under">Nothing yet.</p>');
+      var tr = R.all('trainings').filter(function (t) { return t.on && t.ids.indexOf(p.id) >= 0; }).sort(by(function (t) { return t.d; })).reverse();
+      o += '<h3>Trainings</h3>' + (tr.length ? '<ul class="recs plain">' + tr.map(function (t) { return '<li><b>' + esc(t.t) + '</b><span>' + long(t.d) + ', with ' + esc(t.b) + '</span></li>'; }).join('') + '</ul>' : '<p class="under">None is written down yet.</p>');
+      return o + (trains() ? '<h3>On the list</h3>' + btn('edit', 'Change name, unit or job', 'data-e="p"', 'small') : '');
+    },
+    watch: watchForm,
+    saved: function () {
+      var r = R.one('rounds', V.r), p = r && R.one('people', r.p), s = p && state(p), no = [];
+      if (V.test) return '<div class="rest on"><h2>That is how it works</h2><p class="what">It was only practice: nothing was saved.</p><div class="act">' + btn('tab', 'Back to today', 'data-v="today"', 'red') + '</div></div>';
+      if (!p) return back('Back to today');
+      W.cards[r.k].p.forEach(function (x, i) { if (r.m.charAt(i) === '0') no.push('"' + x[0] + '"'); });
+      return '<div class="rest on"><h2>' + (s.done === r.d && s.last === r.d && !no.length ? esc(p.n) + ' is signed off' : 'Saved') + '</h2><p class="what">' + esc(p.n) + ', ' + W.cards[r.k].j + ', ' + long(r.d) + '.'
+        + (!r.waits ? ' It is in the record.' : R.state().trouble || navigator.onLine === false ? ' The card waits on this phone and goes out by itself when there is internet.' : ' It is on its way.') + '</p>' + (s.done === r.d && s.last === r.d && !no.length ? '<p class="what">Every line was right three times. Tell them.</p>' : '')
+        + (no.length ? '<p class="what"><b>Look again ' + low(near(r.f)) + ':</b> ' + no.join(', ') + '. The page reminds you.</p>' : '') + '<div class="act">' + btn('tab', 'Back to today', 'data-v="today"', 'red') + btn('person', 'See the card', 'data-p="' + p.id + '"') + '</div></div>';
+    },
+    'new': function () { return back() + '<h2>A new colleague</h2>' + personForm({ n: '', u: (V.f || {}).u || '', j: '', s: R.workday(), x: [], on: true }); },
+    trainings: function () {
+      var list = R.all('trainings').filter(function (t) { return t.on; }), groups = {};
+      list.forEach(function (t) { var k = t.d + ' ' + t.u + ' ' + t.y; (groups[k] = groups[k] || []).push(t); });
+      return '<h2>Trainings</h2><p class="lead">Who was there. Whoever was not gets the same practice later.</p><h3>Write down who was there</h3><div class="chips">' + W.units.map(function (u) { return btn('train', u.n, 'data-u="' + u.id + '" data-d="' + R.workday() + '"'); }).join('') + '</div><h3>Written down</h3>'
+        + (list.length ? '<ul class="recs">' + Object.keys(groups).sort().reverse().map(function (k) {
+          var g = groups[k], ids = {}; g.forEach(function (t) { t.ids.forEach(function (i) { ids[i] = 1; }); });
+          return '<li>' + btn('train', '<b>' + UNIT[g[0].u].n + ': ' + esc(g[0].t) + '</b><span>' + long(g[0].d) + ', with ' + esc(g[0].b) + '. ' + many(Object.keys(ids).length, 'person was', 'people were') + ' there.' + (g.some(function (t) { return t.waits; }) ? ' <i class="wait">' + way() + '.</i>' : '') + '</span>', 'data-u="' + g[0].u + '" data-d="' + g[0].d + '" data-y="' + g[0].y + '"') + '</li>';
+        }).join('') + '</ul>' : '<p class="under">Nothing yet.</p>');
+    },
+    train: trainForm,
+    days: function () {
+      var names = {}, list = R.all('diary').filter(function (x) { return x.txt && (!V.w || x.k === V.w); }).sort(by(function (x) { return x.d; })).reverse();
+      R.all('access').filter(function (a) { return a.r === 'trainer' && a.k; }).sort(by(function (a) { return (a.on ? '1' : '0') + a.c; })).forEach(function (a) { names[a.k] = a.n; });
+      return '<h2>Days of the trainers</h2><p class="lead">What they wrote under "My day".</p><div class="chips">' + Object.keys(names).sort(by(function (k) { return names[k]; })).map(function (k) { return btn('dw', esc(names[k]), 'data-w="' + k + '" aria-pressed="' + (V.w === k) + '"'); }).join('') + '</div>'
+        + (list.length ? list.map(function (x) { return '<details class="wk" data-k="' + x.id + '"><summary>' + long(x.d) + '<span>' + esc(names[x.k] || '') + '</span></summary><div><p class="msg open">' + esc(x.txt).replace(/^\*([^*\n]+)\*$/gm, '<b>$1</b>') + '</p></div></details>'; }).join('') : '<p class="under">Nothing yet.</p>');
+    },
+    signins: function () {
+      var seen = {}, list = R.all('access').filter(function (a) { return a.r !== 'copy'; });
+      R.all('seen').forEach(function (s) { seen[s.id] = s.d; });
+      function group(title, rows) {
+        return rows.length ? '<h3>' + title + '</h3><ul class="signs">' + rows.sort(by(function (a) { return a.n; })).map(function (a) {
+          var can = a.id !== me().uid && (me().r === 'head' || a.r === 'leader');
+          return '<li><b>' + esc(a.n) + '</b><span>' + (seen[a.id] ? 'Opened ' + low(near(seen[a.id])) : 'Not opened yet') + '</span>' + (V.sure === a.id ? '<p class="note">' + esc(a.n) + ' cannot open the page any more then. What ' + esc(a.n) + ' wrote stays. ' + btn('signoff', 'Yes, switch it off', 'data-a="' + a.id + '"', 'small') + ' ' + btn('sure', 'No', '', 'small') + '</p>' :
+            can ? '<div class="row two">' + btn('relink', 'New link', 'data-a="' + a.id + '"', 'small') + btn('sure', 'Switch off', 'data-a="' + a.id + '"', 'small') + '</div>' : '') + '</li>'; }).join('') + '</ul>' : '';
+      }
+      var on = list.filter(function (a) { return a.on; });
+      return '<h2>Sign-ins</h2><p class="lead">Each person has an own link. A link is lost, or a phone? Press "New link": the old one stops working.</p>' + (V.msg ? '<p class="said bad">' + esc(V.msg) + '</p>' : '')
+        + group(W.names.head, on.filter(function (a) { return a.r === 'head'; })) + group('Trainers', on.filter(function (a) { return a.r === 'trainer'; })) + W.units.map(function (u) { return group(u.n, on.filter(function (a) { return a.r === 'leader' && a.u === u.id; })); }).join('')
+        + '<h3>A new leader</h3><p class="under">Choose the unit.</p><div class="chips">' + W.units.map(function (u) { return btn('signu', u.n, 'data-u="' + u.id + '" aria-pressed="' + (V.su === u.id) + '"'); }).join('') + '</div>'
+        + (V.su ? '<ul class="recs">' + people(V.su).filter(function (p) { return !on.some(function (a) { return a.p === p.id; }); }).sort(by(function (p) { return (p.j === 'manager' ? '0' : '1') + p.n; })).map(function (p) { return '<li>' + btn('signnew', '<b>' + esc(p.n) + '</b><span>' + W.short[p.j] + '</span>', 'data-p="' + p.id + '"') + '</li>'; }).join('') + '</ul>' : '');
+    },
+    link: function () {
+      if (!fresh) return back();
+      return back() + '<h2>The link for ' + esc(fresh.n) + '</h2><p class="lead">Send it only to ' + esc(fresh.n) + '. It stands here this one time.</p><p class="msg open" id="ltext">' + esc(fresh.text) + '</p><div class="row two">' + (navigator.share ? btn('lsend', 'Send it', '', 'red') : '') + btn('lcopy', 'Copy it', '', navigator.share ? '' : 'red') + '</div><p class="said"></p>';
+    },
+    bad: function () {
+      var list = R.state().bad;
+      return back() + '<h2>Not taken</h2><p class="lead">The record did not take these. Often the person is in another unit by now, or the day is too long ago.</p>' + (list.length ? list.map(function (x) {
+        var f = x.w[0].f, k = x.w[0].k, t = k === 'rounds' ? 'The card of ' + name(f.p) + ', ' + long(f.d) : k === 'huddles' ? 'The huddle of ' + UNIT[f.u].n + ', ' + long(f.d) : k === 'trainings' ? 'The training at ' + UNIT[f.u].n + ', ' + long(f.d) : k === 'people' ? 'A change about ' + name(x.w[0].id) : k === 'diary' ? '"My day", ' + long(f.d) : k === 'tasks' ? 'A task under "My day"' : k === 'steps' ? 'The ticks of your steps' : 'An entry';
+        return '<section class="card"><h3>' + esc(t) + '</h3>' + (f.s && k === 'rounds' ? '<p>' + esc(f.s) + '</p>' : '') + '<div class="row two">' + btn('retry', 'Try again', '', 'small') + btn('forget', 'Put it away', 'data-e="' + x.e + '"', 'small') + '</div></section>'; }).join('') : '<p class="under">Nothing is left here.</p>');
+    },
+    stuck: function () {
+      function li(rows) { return '<ol class="how">' + rows.map(function (r) { return '<li><b>' + r[0] + '</b> ' + r[1] + '</li>'; }).join('') + '</ol>'; }
+      var A = W.ask, M = me();
+      return '<h2>Stuck?</h2><p class="lead">Press what fits. Nothing fits? Write "Stuck:" and your question in the training group.</p>'
+        + '<h3>The card</h3>' + fold('w1', 'How do I watch somebody?', 'Six steps', li(W.watch)) + fold('w2', 'Which mark do I give?', '', '<table class="table marks">' + W.mark.map(function (r) { return '<tr><td>' + r[0] + '</td><td><b>' + (r[1] === 'none' ? 'no mark' : r[1]) + '</b><small>' + r[2] + '</small></td></tr>'; }).join('') + '</table>')
+        + fold('w3', 'What do I write?', '', '<table class="table half"><tr><th>Not like this</th><th>Like this</th></tr>' + W.write.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>')
+        + fold('w4', 'How do I talk about it?', 'Two minutes, alone', '<p>' + W.alone + '</p><ul class="pts">' + W.talk.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p>' + W.no + '</p>')
+        + fold('w5', 'It is still not right', 'Ask yourself first', '<ul class="pts">' + A[0].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p>' + A[1] + '</p>') + fold('w6', 'What never happens with a card', '', '<ul class="pts">' + W.never.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>')
+        + W.stuck.map(function (g, i) { return '<h3>' + g[0] + '</h3>' + g[1].map(function (r, j) { return fold('s' + i + '_' + j, r[0], '', '<p>' + r[1] + '</p>'); }).join(''); }).join('')
+        + '<h3>This phone</h3><p>Signed in as ' + esc(M.n) + '.</p>' + (V.out ? '<p class="note">' + (R.state().waiting ? 'Something on this phone has not gone out yet. It is lost when you sign out now. ' : 'To come back you need your link or your code. ') + btn('signout', 'Yes, sign out', '', 'small') + ' ' + btn('outno', 'No', '', 'small') + '</p>' : btn('outask', 'Sign out', '', 'small')) + '<p class="foot">Words as of ' + D.stamp + '</p>';
+    }
+  };
+  function units(d) {
+    var day = R.workday(), held1 = 0, all2 = 0, week = add(day, -((date(day).getDay() + 6) % 7));
+    var rows = W.units.map(function (u) {
+      var x = dayWords(d, u.id), h1 = held(u.id, d, 1), h2 = held(u.id, d, 2), t = trainingsOf(u.id, d), noTwo = x && x.g && !x.b, r = R.all('rounds').filter(function (q) { return q.u === u.id; });
+      var due = people(u.id).filter(function (p) { var s = state(p); return s.due && s.due <= day; }).length, today = r.filter(function (q) { return q.d === d; }).length, wk = r.filter(function (q) { return q.d >= week && q.d <= day; }).length;
+      held1 += (h1 ? 1 : 0) + (noTwo ? (t.length ? 1 : 0) : h2 ? 1 : 0); all2 += 2;
+      function cell(h, text) { return '<span class="h' + (h ? ' yes' : '') + '">' + (h ? D.tick : '') + text + '</span>'; }
+      return '<li>' + btn('unit', '<b>' + u.n + '</b><span class="hs">' + cell(h1, h1 ? 'First: ' + h1.q : 'First: ' + (x && x.a || u.a)) + (noTwo ? cell(t.length, 'Training' + (t.length ? '' : ': ' + x.x)) : cell(h2, h2 ? 'Second: ' + h2.q : 'Second: ' + (x && x.b || u.b)) + (x && x.x ? cell(t.length, 'Training') : '')) + '</span>'
+        + '<small>' + (d >= W.starts || today ? many(today, 'card') + (d === day ? ' today, ' + wk + ' this week' : ' on this day') + (due && d === day ? ', ' + many(due, 'person', 'people') + ' to look at again' : '') : 'The cards start on ' + long(W.starts)) + '</small>', 'data-u="' + u.id + '"') + '</li>';
+    }).join('');
+    var off = R.all('people').filter(function (p) { return p.on && state(p).done; }).length;
+    return '<h2>All units</h2>' + dayNav(d) + '<p class="sum"><b>' + held1 + ' of ' + all2 + '</b> huddles held ' + low(near(d)) + '.' + (off ? ' ' + many(off, 'person is', 'people are') + ' signed off so far.' : '') + '</p><ul class="units2">' + rows + '</ul><p class="under">Press a unit: its words for the day, its huddles, and whom to watch.</p>';
+  }
+  function watchHtml(u) {
+    var day = R.workday(), small = UNIT[u].small, o = '<h3>Whom to watch today</h3>', mine = R.all('rounds').filter(function (r) { return r.w === me().uid && r.d === day && !r.x; }).length, drafts = local(DRAFT)[whose()] || {};
+    if (day < W.starts) return o + '<p class="under">The cards start on ' + long(W.starts) + '. Try it now on a made-up card: nothing is saved.</p>' + btn('watch', 'Practise with a card', 'data-p="test"');
+    var begun = Object.keys(drafts).filter(function (id) { var p = R.one('people', id); return p && p.on && p.u === u; }), list = watchList(u).filter(function (x) { return begun.indexOf(x.p.id) < 0; });
+    begun.forEach(function (id) { var p = R.one('people', id); o += '<section class="card"><h3>' + esc(p.n) + ' <span>' + W.short[p.j] + '</span></h3><p class="under">You began this card ' + low(near(drafts[id].d)) + ', ' + drafts[id].a + '.</p>' + btn('watch', 'Go on with it', 'data-p="' + id + '"', 'red') + '</section>'; });
+    if (mine >= (small ? 1 : 2)) return o + '<p class="fin">' + D.tick + '<span><b>' + (small ? 'One person today: that is enough.' : 'Two people on this shift: that is enough.') + '</b> Somebody else? Choose the name under "People".</span></p>';
+    if (!list.length) return o + (begun.length ? '' : '<p class="under">Nobody is left for today.</p>');
+    var x = list[0];
+    return o + '<p class="under">' + (small ? 'One person a day, the whole card.' : 'Two people a shift, the whole card. ' + (mine ? 'One is done.' : '')) + '</p><section class="card"><h3>' + esc(x.p.n) + ' <span>' + W.short[x.p.j] + '</span></h3><p>' + x.why + '.</p>'
+      + '<div class="row two">' + btn('watch', 'Begin', 'data-p="' + x.p.id + '"', 'red') + btn('skip', 'Not on my shift', 'data-p="' + x.p.id + '"') + '</div></section>';
+  }
+  function row(p, line) { var s = state(p); return '<li>' + btn('person', '<b>' + esc(p.n) + '</b><span>' + (line ? line + '. ' : '') + W.short[p.j] + (me().r === 'leader' ? '' : ', ' + UNIT[p.u].n) + '. ' + (s.done ? 'Signed off' : s.n ? 'Last watched ' + low(near(s.last)) : 'Not watched yet') + '</span>', 'data-p="' + p.id + '"') + '</li>'; }
+  function peopleList() {
+    var f = V.f || {}, t = (f.t || '').toLowerCase(), list = people(me().r === 'leader' ? me().u : f.u).filter(function (p) { return p.id !== me().p && (!t || p.n.toLowerCase().indexOf(t) >= 0 || W.short[p.j].toLowerCase().indexOf(t) >= 0); });
+    return '<p class="under">' + many(list.length, 'person', 'people') + (me().r === 'leader' ? '. The cards of managers are with the trainers.' : '') + '</p><ul class="recs">' + list.map(function (p) { return row(p); }).join('') + '</ul>';
+  }
+  function dots(l) { var o = '', i; for (i = 0; i < 3; i++) o += '<i class="' + (i < l.ok ? 'y' : '') + '"></i>'; return '<span class="dots" aria-hidden="true">' + o + '</span>'; }
+  function lineHtml(c, l) {
+    var full = l.ok >= 3 && Object.keys(l.days).length >= 2 && Object.keys(l.who).length >= 2;
+    var t = l.no ? 'Never this person\'s work' : full ? 'Right three times' : l.ok ? 'Right ' + (l.ok === 1 ? 'once' : l.ok === 2 ? 'twice' : l.ok + ' times') + (l.ok >= 3 ? '. Somebody else, or another day, has to see it' : '') : l.seen ? 'Not right yet' : 'Not seen yet';
+    return '<li' + (l.no ? ' class="no"' : '') + '><div><b>' + c[0] + '</b><small>' + t + (l.due && !l.no ? '. Look again ' + low(near(l.due)) : '') + '</small></div>' + (l.no ? '' : dots(l)) + '</li>';
+  }
+  function roundHtml(r, i) {
+    var c = W.cards[r.k], g = { 1: [], 0: [] };
+    c.p.forEach(function (x, i) { var m = r.m.charAt(i); if (g[m]) g[m].push(x[0]); });
+    return '<section class="card seen"><h4>' + long(r.d) + '</h4><p class="under">' + esc(r.wn) + (r.a ? ', ' + esc(r.a) : '') + (r.x ? '. Corrected' : '') + (r.waits ? '. <i class="wait">' + way() + '</i>' : '') + '</p><p>' + esc(r.s) + '</p>' + (r.o ? '<p><b>Own words:</b> ' + esc(r.o) + '</p>' : '')
+      + (g[1].length ? '<p class="g1"><b>Right:</b> ' + g[1].join(', ') + '</p>' : '') + (g[0].length ? '<p class="g0"><b>Not yet:</b> ' + g[0].join(', ') + (r.f && !i ? '. Look again ' + low(near(r.f)) : '') + '</p>' : '')
+      + (r.p !== me().p && !r.waits && (R.one('people', r.p) || {}).j === r.k && ((r.w === me().uid && gap(r.d, R.workday()) <= 7) || trains()) ? btn('watch', 'Correct it', 'data-p="' + r.p + '" data-x="' + r.id + '"', 'small') : '') + '</section>';
+  }
+  function options(list, now, empty) { return (empty ? '<option value="">' + empty + '</option>' : '') + list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === now ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''); }
+  function personForm(p) {
+    return '<form data-do="psave" class="box" novalidate><label>Name<input type="text" name="n" maxlength="60" autocomplete="off" value="' + esc(p.n) + '"></label><label>Unit<select name="u">' + options(W.units.map(function (u) { return [u.id, u.n]; }), p.u, p.id ? '' : 'Choose') + '</select></label><label>Job<select name="j">'
+      + options(Object.keys(W.cards).map(function (k) { return [k, W.cards[k].j]; }), p.j, p.id ? '' : 'Choose') + '</select></label><label>First day of a new colleague<input type="date" name="s" value="' + esc(p.s) + '"></label><p class="said bad" hidden></p><div class="row two"><button type="submit" class="red">Save</button>' + btn(p.id ? 'shut' : 'back', 'Close') + '</div>'
+      + (p.id ? '<div class="part">' + (V.sure ? '<p class="note">' + esc(p.n) + ' goes off the list. What was written down stays. ' + btn('left', 'Yes, take the name off', '', 'small') + '</p>' : btn('sure', 'This person has left', 'data-a="1"', 'small')) + '</div>' : '') + '</form>';
+  }
+  function whose() { return me().p || me().k || me().uid; }
+  function draft(id) { return (local(DRAFT)[whose()] || {})[id]; }
+  function keepDraft(id, x) { var s = local(DRAFT), m = s[whose()] = s[whose()] || {}; if (x) m[id] = x; else delete m[id]; return keep(DRAFT, s); }
+  function sample() { var u = unit() || W.order[0]; return { id: 'test', n: 'Example Colleague', u: u, j: W.practice[u], v: 'unit', x: [], on: true, s: '', g: '' }; }
+  function watchForm() {
+    var p = V.p === 'test' ? sample() : R.one('people', V.p), x = V.x && R.one('rounds', V.x), key = V.x ? V.p + ' ' + V.x : V.p;
+    if (!p || !p.on) return back() + '<p class="under">This person is not on the list any more.</p>';
+    var j = x ? x.k : p.j, card = W.cards[j], f = F.watch && F.watch.key === key ? F.watch : null;
+    if (!f) {
+      f = V.p !== 'test' && !x && draft(p.id) || (x ? { d: x.d, a: x.a, m: x.m.split(''), s: x.s, o: x.o, n: false, t: false, f: x.f } : { d: R.workday(), a: hour(R.now()), m: [], s: '', o: '', n: false, t: false, f: '' });
+      f.key = key; f.j = j; f.p = p.id; f.x = V.x || ''; F.watch = f;
+    }
+    var late = gap(f.d, R.workday()) > 7, any = f.m.indexOf('0') >= 0, days = [1, 2, 3, 4, 5, 6, 7].map(function (n) { return add(R.workday(), n); });
+    if (f.f && days.indexOf(f.f) < 0 && !x) f.f = '';
+    if (x && f.f && days.indexOf(f.f) < 0) days.unshift(f.f);
+    return back('Close, the card stays here') + '<h2>' + esc(p.n) + '</h2><p class="lead">' + card.j + '. ' + (x ? 'A correction of ' + long(x.d) + '. The old entry stays, this one counts.' : f.d === R.workday() ? 'Today, ' + f.a : 'Begun ' + low(near(f.d)) + ', ' + f.a) + '</p>'
+      + (V.p === 'test' ? '<p class="note">Practice: this person does not exist, and nothing is saved.</p>' : '')
+      + (late && !x ? '<p class="note">This card was begun too long ago. What was not seen on one shift does not count. ' + btn('again', 'Begin again', '', 'small') + '</p>' : '')
+      + '<form data-do="wsave" id="card" novalidate><label class="tick"><input type="checkbox" name="n"' + (f.n ? ' checked' : '') + '><span><b>Not related.</b> No relative, no close friend, nobody I have a quarrel with.</span></label>'
+      + (x ? '' : '<p class="say">Say at the start: <b>' + W.say.tell + '</b></p>')
+      + '<h3>What did you see?</h3><p class="under">Right means: without help, and every time in this round. Only what you saw yourself.</p>'
+      + card.p.map(function (c, i) {
+        if (!x && p.x.indexOf(i) >= 0) return '<div class="ln no"><b>' + c[0] + '</b><small>Never this person\'s work</small></div>';
+        return '<fieldset class="ln" data-i="' + i + '"><legend>' + c[0] + '</legend><p>' + c[1] + (c[0] === card.play ? ' <i>A role-play counts too.</i>' : '') + '</p><div class="three">' + [['1', '✓', 'Right'], ['0', 'O', 'Not yet'], ['-', '–', 'Not seen']].map(function (m) {
+          return '<label class="m' + (m[0] === '-' ? 'n' : m[0]) + '"><input type="radio" name="m' + i + '" value="' + m[0] + '"' + (f.m[i] === m[0] ? ' checked' : '') + '><span><b aria-hidden="true">' + m[1] + '</b>' + m[2] + '</span></label>'; }).join('') + '</div></fieldset>';
+      }).join('') + (card.foot ? '<p class="under">' + card.foot + '</p>' : '')
+      + '<h3><label for="cs">One sentence: what you saw or heard</label></h3><p class="under">So that the person would say: yes, that is how it was. ' + btn('hint', 'Examples', '', 'more') + '</p><table class="table half" id="hints" hidden><tr><th>Not like this</th><th>Like this</th></tr>' + W.write.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'
+      + '<textarea id="cs" name="s" rows="3" maxlength="500">' + esc(f.s) + '</textarea>'
+      + '<h3>Talk, two minutes</h3><p class="under">' + W.alone + '</p><ul class="pts">' + W.talk.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'
+      + '<h3><label for="co">Their own words</label></h3><p class="under">What they say about it. It may stay empty.</p><textarea id="co" name="o" rows="2" maxlength="500">' + esc(f.o) + '</textarea>'
+      + '<div id="next"' + (any ? '' : ' hidden') + '><h3>When do you look again?</h3><p class="under">At the lines marked O, within seven days.</p><div class="chips days7">' + days.map(function (d) { return '<label><input type="radio" name="f" value="' + d + '"' + (f.f === d ? ' checked' : '') + '><span>' + (gap(R.workday(), d) === 1 ? 'Tomorrow' : DAYS[date(d).getDay()].slice(0, 3) + ' ' + date(d).getDate()) + '</span></label>'; }).join('') + '</div></div>'
+      + '<h3>Read it to them</h3><p class="say"><b>' + W.say.read + '</b></p><label class="tick"><input type="checkbox" name="t"' + (f.t ? ' checked' : '') + '><span><b>' + esc(p.n) + ' ticks here:</b> it was read to me, in my language.</span></label><p class="under">They do not want to? Then tick it yourself, and write that under "Their own words".</p>'
+      + '<p class="said bad" id="cfault" role="alert"></p><div class="act"><button type="submit" class="red"' + (late && !x ? ' disabled' : '') + '>Save the card</button></div></form>';
+  }
+  function saveWatch() {
+    var f = F.watch, p = V.p === 'test' ? sample() : R.one('people', V.p), x = V.x && R.one('rounds', V.x), card = W.cards[f.j], open = [], m = '', box = one('#cfault'), id;
+    card.p.forEach(function (c, i) { var no = !x && p.x.indexOf(i) >= 0; if (!no && !f.m[i]) open.push(i); m += no ? '-' : f.m[i] || ''; });
+    function stop(text, el) { box.textContent = text; var e = one(el); if (e) { e.scrollIntoView({ block: 'center' }); if (e.focus) e.focus({ preventScroll: true }); } say(text); return false; }
+    all('.ln').forEach(function (l) { l.classList.toggle('open', open.indexOf(+l.dataset.i) >= 0); });
+    if (!f.n) return stop('Tick "Not related" first. Is it a relative, a close friend, or somebody you have a quarrel with? Then somebody else watches.', '#card [name=n]');
+    if (open.length) return stop(many(open.length, 'line has', 'lines have') + ' no mark yet.', '.ln[data-i="' + open[0] + '"] input');
+    if (!/[10]/.test(m)) return stop('Nothing was seen. Then there is nothing to save.', '.ln input');
+    if (!f.s.trim()) return stop('Write one sentence: what you saw or heard.', '#cs');
+    if (/0/.test(m) && !f.f) return stop('Choose the day on which you look again.', '#next input');
+    if (!f.t) return stop('Read it to them first. Then they tick it. No time now? Close the card: it stays on this phone.', '#card [name=t]');
+    if (V.p === 'test') { F.watch = null; go('saved', { test: 1 }, true); return true; }
+    id = R.uid();
+    R.put('rounds', id, { p: p.id, u: p.u, v: p.v, k: f.j, d: f.d, m: m, s: f.s.trim(), o: f.o.trim(), n: true, t: true, f: /0/.test(m) ? f.f : '', x: V.x || '', a: f.a, i: R.now(), w: me().uid, wn: me().n, wr: me().r }, 'new');
+    if (!V.x) keepDraft(p.id, null);
+    F.watch = null; go('saved', { r: id }, true);
+    return true;
+  }
+  function trainForm() {
+    var u = V.u, d = V.d, y = V.y || 'training', id = u + '_' + d + '_' + y + '_' + me().uid.slice(0, 8), old = R.one('trainings', id), f = F.train && F.train.id === id ? F.train : null, w = weekOf(d), theirs = {};
+    var others = R.all('trainings').filter(function (t) { return t.on && t.u === u && t.d === d && t.y === y && t.id !== id; });
+    others.forEach(function (t) { t.ids.forEach(function (i) { theirs[i] = t.wn; }); });
+    if (!f) { f = F.train = { id: id, t: old ? old.t : others.length ? others[0].t : w && y === 'training' ? plain(w.t) : '', b: old ? old.b : me().r === 'trainer' ? me().n : '', ids: {} }; (old ? old.ids : []).forEach(function (i) { f.ids[i] = 1; }); }
+    var team = people(u), jobs = Object.keys(W.cards).filter(function (j) { return team.some(function (p) { return p.j === j; }); }), n = team.filter(function (p) { return f.ids[p.id] || theirs[p.id]; }).length;
+    return back() + '<h2>Who was there?</h2><p class="lead">' + UNIT[u].n + '</p><form data-do="tsave" id="tform" novalidate><div class="duo"><label>Day<input type="date" name="d" value="' + d + '" max="' + R.workday() + '"></label><label>What<select name="y">' + options([['training', 'Training'], ['lesson', 'Lesson for leaders'], ['later', 'Trained later'], ['new', 'New colleagues']], y) + '</select></label></div>'
+      + '<label>What about<input type="text" name="t" maxlength="120" autocomplete="off" value="' + esc(f.t) + '"></label><label>Who gave it<input type="text" name="b" maxlength="120" autocomplete="off" value="' + esc(f.b) + '"></label>'
+      + '<p class="sum"><b id="tn">' + n + '</b> of ' + team.length + ' people</p>' + jobs.map(function (j) { return '<h4>' + W.cards[j].j + '</h4><ul class="ticks2">' + team.filter(function (p) { return p.j === j; }).map(function (p) {
+        return '<li><label><input type="checkbox" name="p" value="' + p.id + '"' + (theirs[p.id] ? ' checked disabled' : f.ids[p.id] ? ' checked' : '') + '><span>' + esc(p.n) + (theirs[p.id] ? '<small>written down by ' + esc(theirs[p.id]) + '</small>' : '') + '</span></label></li>'; }).join('') + '</ul>'; }).join('')
+      + '<p class="said bad" role="alert"></p><div class="act"><button type="submit" class="red">Save</button></div>' + (old ? '<div class="part">' + (V.sure ? '<p class="note">What you wrote down here goes. ' + btn('tgone', 'Yes, take it out', '', 'small') + '</p>' : btn('sure', 'This was written down by mistake', 'data-a="1"', 'small')) + '</div>' : '') + '</form>';
+  }
+  function plain(h) { var x = document.createElement('p'); x.innerHTML = h; return x.textContent; }
+  function tabs() {
+    var r = me() ? me().r : '', list = r === 'leader' ? ['today', 'people', 'stuck'] : r === 'head' ? ['today', 'people', 'trainings', 'days', 'signins', 'stuck'] : ['today', 'people', 'trainings', 'signins', 'stuck'];
+    var nav = one('.tabs'), top = { one: 'people', watch: 'today', saved: 'today', 'new': 'people', train: 'trainings', link: 'signins', bad: '' }, now = top[V.v] === undefined ? V.v : V.from || top[V.v];
+    nav.hidden = !me() || V.v === 'other' || !!V.busy; document.documentElement.classList.toggle('bare', nav.hidden);
+    if (!me()) return;
+    one('.wrap', nav).className = 'wrap n' + list.length;
+    all('button', nav).forEach(function (b) { b.hidden = list.indexOf(b.dataset.v) < 0; if (b.dataset.v === now) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    var home = one('#home'); home.hidden = r !== 'trainer';
+    one('#whose').textContent = r === 'leader' ? plain(UNIT[me().u].n) : r === 'head' ? me().n : ''; one('#whose').hidden = r === 'trainer';
+  }
+  function html() {
+    if (V.busy) return '<div class="ask"><h2>One moment</h2><p>You are being signed in.</p></div>';
+    if (!me()) return '<div class="ask"><h2>Sign in</h2>' + (R.why() === 'off' ? '<p class="note">' + WHY.off + (R.state().left ? '<br><b>' + many(R.state().left, 'entry waits', 'entries wait') + ' on this phone.</b> ' + (R.state().left === 1 ? 'It goes' : 'They go') + ' out when you have signed in again.' : '') + '</p>' : '') + '<p>Press your own link in the WhatsApp chat: it signs you in by itself. Or type the code that stands under it.</p><form data-do="signin" novalidate><label>Code, 12 digits<input type="text" inputmode="numeric" name="code" maxlength="20" autocomplete="off"></label>'
+      + '<button type="submit" class="red">Sign in</button><p class="said bad" role="alert"></p></form></div>';
+    if (V.v === 'other') return '<div class="ask"><h2>Whose page?</h2><p class="note">This phone is signed in for <b>' + esc(me().n) + '</b>. The link you pressed is for somebody else, and it did not work. ' + WHY[V.e] + '</p>' + btn('oagain', 'Try the link once more', '', 'red') + '<p>' + btn('ostay', 'Go on as ' + esc(me().n)) + '</p></div>';
+    if (me().r === 'copy') return '<p class="note">This sign-in is only for the copy at night.</p>';
+    if (!R.state().at && !R.all('people').length) return '<div class="ask"><h2>One moment</h2><p>Your people are being loaded.' + (R.state().trouble ? ' ' + WHY[R.state().trouble === 'net' ? 'net' : 'later'] : '') + '</p></div>';
+    return VIEWS[V.v]();
+  }
+  function draw(calm) {
+    var h = html(), open, y = window.scrollY, at = document.activeElement, sign;
+    tabs(); line();
+    if (h === last) return;
+    if (calm) {
+      open = all('details[open]', main).map(function (x) { return x.dataset.k; });
+      sign = at && main.contains(at) ? at.id ? '#' + at.id : at.dataset.do ? '[data-do="' + at.dataset.do + '"]' + ['p', 'u', 'n', 'd', 'a'].map(function (k) { return at.dataset[k] ? '[data-' + k + '="' + at.dataset[k] + '"]' : ''; }).join('') : at.tagName === 'SUMMARY' ? '[data-k="' + at.parentNode.dataset.k + '"] summary' : '' : '';
+    }
+    main.innerHTML = last = h;
+    if (!calm) return;
+    all('details', main).forEach(function (x) { if (open.indexOf(x.dataset.k) >= 0) x.open = true; });
+    if (sign && one(sign, main)) one(sign, main).focus({ preventScroll: true });
+    window.scrollTo(0, y);
+  }
+  function quiet() { var f = one('form', main); if (f && f.dataset.do !== 'signin' && me()) { tabs(); line(); return; } if (V.v === 'people' && one('#plist') && me()) { var n = peopleList(); tabs(); line(); if (listed !== n) { one('#plist').innerHTML = listed = n; last = ''; } return; } draw(true); }
+  function line() {
+    var s = R.state(), box = one('#line'), t = '', b = '';
+    if (me()) {
+      if (Math.abs(s.skew) > 43200000) t = 'The date of this phone is wrong. Please set date and time to automatic.';
+      else if (s.bad.length) { t = many(s.bad.length, 'entry was', 'entries were') + ' not taken.'; b = btn('bad', 'Look', '', 'small'); }
+      else if (!s.kept) t = 'This phone has no room left. Stay on this page until the line goes away.';
+      else if (s.trouble && s.waiting) t = (s.trouble === 'net' ? 'No internet. ' : 'The record does not answer. ') + many(s.waiting, 'entry waits', 'entries wait') + ' on this phone and ' + (s.waiting === 1 ? 'goes' : 'go') + ' out by itself.'.replace('itself', s.waiting === 1 ? 'itself' : 'themselves');
+      else if (s.trouble && s.at) t = (s.trouble === 'net' ? 'No internet. ' : 'The record does not answer. ') + 'What you see is from ' + (iso(new Date(s.at)) === iso(new Date()) ? '' : long(iso(new Date(s.at))) + ', ') + hour(s.at) + '.';
+    }
+    box.hidden = !t; if (box.dataset.t !== t) { box.dataset.t = t; box.innerHTML = t ? '<div class="wrap"><p>' + t + '</p>' + b + '</div>' : ''; }
+  }
+  function go(v, more, instead) {
+    var n = more || {}; n.v = v; if (V.v !== v && !n.from && /^(one|watch|saved|train)$/.test(v)) n.from = V.from || (/^(today|people|trainings|stuck)$/.test(V.v) ? V.v : '');
+    V = n; history[instead ? 'replaceState' : 'pushState'](V, '');
+    last = ''; draw(); window.scrollTo(0, 0);
+    var h = one('h2', main); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  function set(more) { Object.keys(more).forEach(function (k) { V[k] = more[k]; }); history.replaceState(V, ''); last = ''; draw(true); }
+  function fault(form, text) { var p = one('.said.bad', form); p.hidden = false; p.textContent = text; say(text); return false; }
+  function asLeader(p, old) {
+    say('One moment');
+    return R.invite({ n: p.n, r: p.r || 'leader', u: p.r && p.r !== 'leader' ? '' : p.u, p: p.p === undefined ? p.id : p.p, k: p.k || '' }, old).then(function (code) {
+      fresh = { n: p.n, text: W.names.brand + ' Training. ' + (p.r === 'trainer' ? 'Your new link, ' + p.n + ': it signs you in here and on your own training page.' : 'This is your own page, ' + p.n + ': today\'s huddle with the words to say, your people, and their cards.') + '\n\n' + source.link(code) + '\n\nThe link is only for you: whoever opens it writes in your name. Please do not pass it on.\nIf the page asks for your code:\n' + code.replace(/(\d{4})(?=\d)/g, '$1 ') };
+      go('link');
+    }, function (e) { set({ msg: e.why === 'net' ? 'No internet: a link can only be made online.' : e.why === 'refused' ? 'The record did not take it.' : WHY.later }); });
+  }
+  var DO = {
+    tab: function (b) { go(b.dataset.v); }, back: function () { if (V.v !== 'today' && history.length > 1) history.back(); else go('today', {}, true); },
+    day: function (b) { set({ d: add(V.d || R.workday(), +b.dataset.n), held: 0 }); }, unit: function (b) { go('today', { u: b.dataset.u, d: V.d }); },
+    held: function (b) { var n = +b.dataset.n, h = held(unit(), V.d || R.workday(), n); F.held = { q: h ? h.q : '', l: h ? h.l : me().r === 'leader' ? me().n : '' }; set({ held: n }); one('[name=q]', main).focus(); },
+    heldshut: function () { set({ held: 0 }); },
+    heldsave: function (f) {
+      var q = f.elements.q.value.trim(), l = f.elements.l.value.trim(), u = unit(), d = V.d || R.workday(), n = +f.dataset.n;
+      if (!/^\d+$/.test(q) || +q > 60) return fault(f, 'How many people were there? A number from 0 to 60.');
+      if (!l) return fault(f, 'Who led it? Write the name.');
+      R.put('huddles', u + '_' + d + '_' + n, { u: u, d: d, n: n, q: +q, l: l, wn: me().n }); set({ held: 0 }); say('Saved');
+    },
+    person: function (b) { go('one', { p: b.dataset.p }); }, pu: function (b) { var f = V.f || {}; set({ f: { u: f.u === b.dataset.u ? '' : b.dataset.u, t: f.t } }); },
+    'new': function () { go('new', { f: V.f }); }, edit: function (b) { set({ edit: b.dataset.e, sure: 0 }); var e = one('form input, form textarea', main); if (e) e.focus(); }, shut: function () { set({ edit: '', sure: 0 }); },
+    xsave: function (f) { R.put('people', V.p, { x: all('[name=x]:checked', f).map(function (e) { return +e.value; }), g: R.one('people', V.p).g }, ['x', 'g']); set({ edit: '' }); },
+    gsave: function (f) { R.put('people', V.p, { g: f.elements.g.value.trim(), x: R.one('people', V.p).x }, ['g', 'x']); set({ edit: '' }); },
+    psave: function (f) {
+      var e = f.elements, n = e.n.value.trim().replace(/\s+/g, ' '), u = e.u.value, j = e.j.value, old = V.p && R.one('people', V.p), id = V.p || R.uid(), list;
+      if (!n) return fault(f, 'Write the name.'); if (!u) return fault(f, 'Choose the unit.'); if (!j) return fault(f, 'Choose the job.');
+      if (people(u).some(function (p) { return p.id !== id && p.n.toLowerCase() === n.toLowerCase(); })) return fault(f, 'This name is on the list of ' + plain(UNIT[u].n) + ' already. Two people with one name? Write the father\'s name behind it.');
+      list = [{ k: 'people', id: id, h: old ? 'set' : 'new', f: { n: n, u: u, j: j, v: j === 'manager' ? 'top' : 'unit', on: true, s: e.s.value, x: old && old.j === j ? old.x : [], g: old ? old.g : '' } }];
+      if (old && old.u !== u) R.all('rounds').forEach(function (r) { if (r.p === id) list.push({ k: 'rounds', id: r.id, h: ['u'], f: { u: u } }); });
+      R.put(list); go('one', { p: id, from: 'people' }, true);
+    },
+    left: function () { R.put('people', V.p, { on: false }, ['on']); go('people', {}, true); },
+    watch: function (b) { go('watch', { p: b.dataset.p, x: b.dataset.x || '' }); }, skip: function (b) { var s = local(SKIP), d = R.workday(); if (s.d !== d) s = { d: d, ids: {} }; s.ids[b.dataset.p] = 1; keep(SKIP, s); last = ''; draw(true); },
+    again: function () { keepDraft(V.p, null); F.watch = null; last = ''; draw(); }, hint: function () { one('#hints').hidden = !one('#hints').hidden; }, wsave: saveWatch,
+    train: function (b) { go('train', { u: b.dataset.u, d: b.dataset.d, y: b.dataset.y || 'training' }); },
+    tsave: function (f) {
+      var t = F.train, ids = Object.keys(t.ids).filter(function (i) { return t.ids[i]; });
+      if (!t.t.trim()) return fault(f, 'What was it about? Write it in a few words.'); if (!t.b.trim()) return fault(f, 'Who gave it? Write the name.'); if (!ids.length && !one('[name=p]:disabled', f)) return fault(f, 'Nobody is ticked yet.');
+      R.put('trainings', t.id, { u: V.u, d: V.d, t: t.t.trim(), b: t.b.trim(), y: V.y || 'training', ids: ids, on: true, wn: me().n }); F.train = null; go('trainings', {}, true); say('Saved');
+    },
+    tgone: function () { var o = R.one('trainings', F.train.id); R.put('trainings', o.id, { u: o.u, d: o.d, t: o.t, b: o.b, y: o.y, ids: o.ids, on: false, wn: me().n }); F.train = null; go('trainings', {}, true); },
+    dw: function (b) { set({ w: V.w === b.dataset.w ? '' : b.dataset.w }); }, sure: function (b) { set({ sure: b.dataset.a || 0 }); },
+    signu: function (b) { set({ su: V.su === b.dataset.u ? '' : b.dataset.u, msg: '' }); }, signnew: function (b) { b.disabled = true; asLeader(R.one('people', b.dataset.p), []); },
+    relink: function (b) { var a = R.one('access', b.dataset.a); b.disabled = true; asLeader(a, [a.id]); }, signoff: function (b) { R.put('access', b.dataset.a, { on: false }, ['on']); set({ sure: 0 }); },
+    lsend: function () { navigator.share({ text: fresh.text }).catch(function () {  }); },
+    lcopy: function () { navigator.clipboard.writeText(fresh.text).then(function () { one('.said', main).className = 'said ok'; one('.said', main).textContent = 'Copied. Now put it into your chat with ' + fresh.n + '.'; }, function () { var r = document.createRange(); r.selectNodeContents(one('#ltext')); getSelection().removeAllRanges(); getSelection().addRange(r); one('.said', main).textContent = 'Press long on the text and choose "Copy".'; }); },
+    bad: function () { go('bad'); }, retry: function () { R.retry(); }, forget: function (b) { R.forget(b.dataset.e); },
+    outask: function () { set({ out: 1 }); }, outno: function () { set({ out: 0 }); }, signout: function () { leave(); R.signOut(); V = { v: 'today' }; last = ''; draw(); },
+    signin: function (f) { enter(f.elements.code.value, f); }, ostay: function () { V = { v: 'today' }; history.replaceState(V, ''); last = ''; draw(); }, oagain: function () { V.busy = 1; draw(); enter(code); }
+  };
+  function leave() { try { localStorage.removeItem(DRAFT); localStorage.removeItem(SKIP); } catch (e) {  } F = {}; fresh = null; }
+  function enter(code, form) {
+    if (form) one('button', form).disabled = true;
+    return R.signIn(code).then(function () { V = { v: 'today' }; history.replaceState(V, ''); last = ''; draw(); opened(); }, function (e) {
+      V = me() ? { v: 'other', e: WHY[e.why] ? e.why : 'later' } : { v: 'today' }; last = '';
+      if (!form) draw(); form = one('form[data-do=signin]'); if (form) { one('button', form).disabled = false; fault(form, WHY[e.why] || WHY.later); }
+    });
+  }
+  function opened() {
+    var m = me(), d = R.workday();
+    R.opened();
+    if (m && m.r === 'leader') [d, add(d, 7)].forEach(function (x) { dayWords(x, m.u); });
+  }
+  document.addEventListener('click', function (ev) { var b = ev.target.closest('button[data-do]'); if (b && !b.disabled) DO[b.dataset.do](b); });
+  document.addEventListener('submit', function (ev) { ev.preventDefault(); DO[ev.target.dataset.do](ev.target); });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target, f = t.form, w = F.watch;
+    if (t.id === 'find') { V.f = { u: (V.f || {}).u, t: t.value }; history.replaceState(V, ''); one('#plist').innerHTML = peopleList(); last = ''; return; }
+    if (f && f.id === 'card' && w) {
+      if (/^m\d+$/.test(t.name)) { w.m[+t.name.slice(1)] = t.value; t.closest('.ln').classList.remove('open'); one('#next').hidden = w.m.indexOf('0') < 0; } else w[t.name] = t.type === 'checkbox' ? t.checked : t.value;
+      one('#cfault').textContent = '';
+      if (V.p !== 'test' && !V.x) keepDraft(V.p, { d: w.d, a: w.a, m: w.m, s: w.s, o: w.o, n: w.n, t: w.t, f: w.f });
+    }
+    if (f && f.id === 'tform' && F.train) {
+      if (t.name === 'p') { F.train.ids[t.value] = t.checked ? 1 : 0; one('#tn').textContent = all('[name=p]:checked', f).length; } else if (t.name === 't' || t.name === 'b') F.train[t.name] = t.value;
+    }
+  });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t.form && t.form.id === 'tform' && (t.name === 'd' || t.name === 'y') && t.value) { var keepIds = F.train; set(t.name === 'd' ? { d: t.value > R.workday() ? R.workday() : t.value } : { y: t.value }); if (F.train !== keepIds) { Object.keys(keepIds.ids).forEach(function (i) { if (keepIds.ids[i]) F.train.ids[i] = 1; }); last = ''; draw(true); } }
+  });
+  window.addEventListener('popstate', function (ev) { V = ev.state && VIEWS[ev.state.v] ? ev.state : { v: 'today' }; last = ''; draw(); });
+  R.on(function () { if (!me()) { if (one('form[data-do=signin]')) { line(); return; } F = {}; fresh = null; } quiet(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { if (me()) opened(); quiet(); } });
+
+  var code = source.code();
+  if (code && !R.mine(code)) V.busy = 1;
+  if (/[#&]v=people/.test(location.hash) && me() && !code) V = { v: 'people' };
+  history.replaceState({ v: V.v }, '');
+  draw();
+  if (code) enter(code); else { opened(); R.sync(); }
+  return { record: R, view: function () { return V; } };
+}
+
+var PAGE = { keep: "training-team-key", cache: "training-team", run: function (d, source) {
+  var code = /[#&]c=([0-9]{12})/.exec(location.hash);
+  if (code) history.replaceState(null, "", location.pathname + location.search + "#k=" + source.key);
+  document.getElementById("home").addEventListener("click", function () { location.href = "../"; });
+  source.code = function () { return code ? code[1] : ""; };
+  source.link = function (c) { return location.origin + location.pathname + "#k=" + source.key + "&c=" + c; };
+  source.week = function (n, unit) { return source.json(d.week[n + " " + unit]); };
+  window.page = team(d, source);
+} };
+
+(function () {
+  'use strict';
+  var KEEP = PAGE.keep, CACHE = PAGE.cache, box = document.getElementById('load');
+  function tell(title, words) {
+    box.innerHTML = '';
+    var h = document.createElement('h2'), p = document.createElement('p');
+    h.textContent = title; p.textContent = words; p.className = 'what';
+    box.appendChild(h); box.appendChild(p); box.dataset.state = 'stop';
+  }
+  function bytes(t) {
+    var s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(s.length), i;
+    for (i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  var m = /[#&]k=([A-Za-z0-9_-]{22})/.exec(location.hash), raw = m ? m[1] : '';
+  try { if (raw) localStorage.setItem(KEEP, raw); else raw = localStorage.getItem(KEEP) || ''; } catch (e) {  }
+  if (!raw) { tell('Please open it from the chat', 'This address alone does not open the page. Go to the WhatsApp message with the link and press the blue line there. Did you copy it? Then copy the whole line, to its very end.'); return; }
+  if (!window.crypto || !crypto.subtle || !window.TextDecoder) { tell('This browser cannot open the page', 'Please open the link in Chrome, or in Safari on an iPhone.'); return; }
+  if ('serviceWorker' in navigator && window.caches) {
+    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { return caches.open(CACHE); })
+      .then(function (c) { return c.addAll(['./', 'd/page.bin']); }).then(function () { document.documentElement.dataset.kept = 'yes'; })
+      .catch(function () {  });
+  }
+  var mine = '';
+  function head(b) { return new Uint8Array(b, 0, 12).join(); }
+  function newer() {
+    var idle = !!document.querySelector('.rest.on');
+    if (document.visibilityState !== 'visible' || document.getElementById('fresh')) return;
+    fetch('d/page.bin').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) {
+      if (!b || head(b) === mine || document.getElementById('fresh')) return;
+      if (idle) { location.reload(); return; }
+      var line = document.createElement('div'), row = document.createElement('div'), p = document.createElement('p'), go = document.createElement('button');
+      line.id = 'fresh'; line.setAttribute('role', 'status'); row.className = 'wrap';
+      p.textContent = 'There is a newer version of this page.';
+      go.type = 'button'; go.className = 'small red'; go.textContent = 'Load it';
+      go.addEventListener('click', function () { location.reload(); });
+      row.appendChild(p); row.appendChild(go); line.appendChild(row); document.querySelector('.top').appendChild(line);
+    }).catch(function () {  });
+  }
+
+  crypto.subtle.importKey('raw', bytes(raw), 'AES-GCM', false, ['decrypt']).then(function (key) {
+    function open(name) {
+      return fetch('d/' + name + '.bin').then(function (r) {
+        if (!r.ok) throw new Error('not here');
+        return r.arrayBuffer();
+      }).then(function (b) {
+        if (name === 'page') mine = head(b);
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12));
+      });
+    }
+    return open('page').then(function (buf) {
+      var d = JSON.parse(new TextDecoder().decode(buf)), P = d.data.papers || {}, G = d.data.pictures || {}, seen = {};
+      document.getElementById('app').innerHTML = d.body;
+      box.remove();
+      var source = {
+        key: raw,
+        json: function (f) { return open(f).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }); },
+        paper: function (id) { return open(P[id].f).then(function (b) { return new File([b], P[id].n, { type: 'application/pdf' }); }); },
+        picture: function (id, page) {
+          var f = G[id + ' ' + page];
+          return seen[f] ? Promise.resolve(seen[f]) : open(f).then(function (b) { return (seen[f] = URL.createObjectURL(new Blob([b], { type: 'image/webp' }))); });
+        },
+        all: function (tell) {
+          var names = Object.keys(P).map(function (k) { return P[k].f; }).concat(Object.keys(G).map(function (k) { return G[k]; })), n = 0;
+          return names.reduce(function (before, f) {
+            return before.then(function () { return fetch('d/' + f + '.bin'); }).then(function (r) { if (!r.ok) throw new Error('not here'); return r.arrayBuffer(); })
+              .then(function () { n += 1; tell(n, names.length); });
+          }, Promise.resolve());
+        }
+      };
+      document.addEventListener('visibilitychange', newer);
+      PAGE.run(d.data, source);
+      setInterval(newer, 30 * 60 * 1000);
+      if (window.caches) caches.open(CACHE).then(function (c) {
+        var now = Object.keys(P).map(function (k) { return P[k].f; }).concat(Object.keys(G).map(function (k) { return G[k]; }), d.data.files || [], ['page']);
+        return c.keys().then(function (list) {
+          list.forEach(function (r) { var x = /\/d\/([^/]+)\.bin/.exec(r.url); if (x && now.indexOf(x[1]) < 0) c.delete(r); });
+        });
+      }).catch(function () {});
+    });
+  }).catch(function (err) {
+    if (err && err.name === 'OperationError') tell('This link does not fit any more', 'Please ask for the new link.');
+    else tell('No internet?', 'The page could not be loaded. Please try once more when the phone is online.');
+  });
+})();
+</script>
+</body>
+</html>
