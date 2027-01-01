@@ -509,7 +509,7 @@ form > .ticks2 + .row { margin-top: 12px; }
 <body>
 <script>document.documentElement.className = "js bare";</script>
 <noscript><p>Please open this page in Chrome or Safari.</p></noscript>
-<div class="wrap"><div class="ask" id="load"><h2>One moment</h2><p class="what">The page is being opened.</p></div></div>
+<div class="wrap"><div class="ask" id="load" data-page="pbfce2c54b6b17da2d3d605d2"><h2>One moment</h2><p class="what">The page is being opened.</p></div></div>
 <div id="app"></div>
 <script>
 
@@ -1296,6 +1296,7 @@ var PAGE = { keep: "training-team-key", cache: "training-team", run: function (d
 (function () {
   'use strict';
   var KEEP = PAGE.keep, CACHE = PAGE.cache, box = document.getElementById('load');
+  var mine = box.dataset.page, keeps = 'serviceWorker' in navigator && !!window.caches, CALM = 25000;
   function tell(title, words) {
     box.innerHTML = '';
     var h = document.createElement('h2'), p = document.createElement('p');
@@ -1311,18 +1312,32 @@ var PAGE = { keep: "training-team-key", cache: "training-team", run: function (d
   try { if (raw) localStorage.setItem(KEEP, raw); else raw = localStorage.getItem(KEEP) || ''; } catch (e) {  }
   if (!raw) { tell('Please open it from the chat', 'This address alone does not open the page. Go to the WhatsApp message with the link and press the blue line there. Did you copy it? Then copy the whole line, to its very end.'); return; }
   if (!window.crypto || !crypto.subtle || !window.TextDecoder) { tell('This browser cannot open the page', 'Please open the link in Chrome, or in Safari on an iPhone.'); return; }
-  if ('serviceWorker' in navigator && window.caches) {
-    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { return caches.open(CACHE); })
-      .then(function (c) { return c.addAll(['./', 'd/page.bin']); }).then(function () { document.documentElement.dataset.kept = 'yes'; })
-      .catch(function () {  });
+
+  function of(page) { var x = /data-page="(p[0-9a-f]{24})"/.exec(page); return x ? x[1] : ''; }
+  function held() { var c = keeps && navigator.serviceWorker.controller; return !!c && c.scriptURL === new URL('sw.js', location.href).href; }
+  function get(name) {
+    var path = 'd/' + name + '.bin', stop = new AbortController(), parts = [], timer;
+    function calm() { clearTimeout(timer); timer = setTimeout(function () { stop.abort(); }, CALM); }
+    calm();
+    return fetch(path, { signal: stop.signal, cache: 'no-cache' }).then(function (r) {
+      if (!r.ok || /html/.test(r.headers.get('Content-Type'))) throw new Error('not here');
+      var from = r.body.getReader();
+      return from.read().then(function more(x) {
+        if (x.done) return new Response(new Blob(parts)).arrayBuffer();
+        parts.push(x.value);
+        calm();
+        return from.read().then(more);
+      });
+    }).then(function (b) {
+      if (keeps && !held()) caches.open(CACHE).then(function (c) { return c.put(path, new Response(b)); }).catch(function () {  });
+      return b;
+    }).finally(function () { clearTimeout(timer); });
   }
-  var mine = '';
-  function head(b) { return new Uint8Array(b, 0, 12).join(); }
-  function newer() {
-    var idle = !!document.querySelector('.rest.on');
+  function newer(first) {
+    var idle = first !== true && !!document.querySelector('.rest.on');
     if (document.visibilityState !== 'visible' || document.getElementById('fresh')) return;
-    fetch('d/page.bin').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) {
-      if (!b || head(b) === mine || document.getElementById('fresh')) return;
+    return fetch('./').then(function (r) { return r.text(); }).then(function (page) {
+      if (!of(page) || of(page) === mine || document.getElementById('fresh')) return;
       if (idle) { location.reload(); return; }
       var line = document.createElement('div'), row = document.createElement('div'), p = document.createElement('p'), go = document.createElement('button');
       line.id = 'fresh'; line.setAttribute('role', 'status'); row.className = 'wrap';
@@ -1335,16 +1350,11 @@ var PAGE = { keep: "training-team-key", cache: "training-team", run: function (d
 
   crypto.subtle.importKey('raw', bytes(raw), 'AES-GCM', false, ['decrypt']).then(function (key) {
     function open(name) {
-      return fetch('d/' + name + '.bin').then(function (r) {
-        if (!r.ok) throw new Error('not here');
-        return r.arrayBuffer();
-      }).then(function (b) {
-        if (name === 'page') mine = head(b);
-        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12));
-      });
+      return get(name).then(function (b) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, key, new Uint8Array(b, 12)); });
     }
-    return open('page').then(function (buf) {
+    return open(mine).then(function (buf) {
       var d = JSON.parse(new TextDecoder().decode(buf)), P = d.data.papers || {}, G = d.data.pictures || {}, seen = {};
+      function files() { return Object.keys(P).map(function (k) { return P[k].f; }).concat(Object.keys(G).map(function (k) { return G[k]; })); }
       document.getElementById('app').innerHTML = d.body;
       box.remove();
       var source = {
@@ -1356,22 +1366,34 @@ var PAGE = { keep: "training-team-key", cache: "training-team", run: function (d
           return seen[f] ? Promise.resolve(seen[f]) : open(f).then(function (b) { return (seen[f] = URL.createObjectURL(new Blob([b], { type: 'image/webp' }))); });
         },
         all: function (tell) {
-          var names = Object.keys(P).map(function (k) { return P[k].f; }).concat(Object.keys(G).map(function (k) { return G[k]; })), n = 0;
-          return names.reduce(function (before, f) {
-            return before.then(function () { return fetch('d/' + f + '.bin'); }).then(function (r) { if (!r.ok) throw new Error('not here'); return r.arrayBuffer(); })
-              .then(function () { n += 1; tell(n, names.length); });
-          }, Promise.resolve());
+          var names = files(), n = 0;
+          return names.reduce(function (before, f) { return before.then(function () { return get(f); }).then(function () { n += 1; tell(n, names.length); }); }, Promise.resolve());
         }
       };
+      function clear() {
+        return caches.open(CACHE).then(function (c) {
+          return c.match('./').then(function (r) { return r ? r.text() : ''; }).then(function (t) {
+            if (of(t) !== mine) return;
+            var now = files().concat(d.data.files || [], [mine]);
+            return c.keys().then(function (list) {
+              list.forEach(function (r) { var x = /\/d\/([^/]+)\.bin/.exec(r.url); if (x && now.indexOf(x[1]) < 0) c.delete(r); });
+            });
+          });
+        });
+      }
       document.addEventListener('visibilitychange', newer);
       PAGE.run(d.data, source);
       setInterval(newer, 30 * 60 * 1000);
-      if (window.caches) caches.open(CACHE).then(function (c) {
-        var now = Object.keys(P).map(function (k) { return P[k].f; }).concat(Object.keys(G).map(function (k) { return G[k]; }), d.data.files || [], ['page']);
-        return c.keys().then(function (list) {
-          list.forEach(function (r) { var x = /\/d\/([^/]+)\.bin/.exec(r.url); if (x && now.indexOf(x[1]) < 0) c.delete(r); });
+      if (keeps) navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () {
+        return new Promise(function (ok) {
+          function there() { if (held()) ok(); }
+          navigator.serviceWorker.addEventListener('controllerchange', there);
+          there();
         });
-      }).catch(function () {});
+      }).then(function () {
+        document.documentElement.dataset.kept = 'yes';
+        return newer(true);
+      }).then(clear).catch(function () {  });
     });
   }).catch(function (err) {
     if (err && err.name === 'OperationError') tell('This link does not fit any more', 'Please ask for the new link.');
