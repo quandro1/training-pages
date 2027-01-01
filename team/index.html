@@ -870,6 +870,7 @@ function team(D, source) {
           !s.n && young ? 'New here since ' + long(p.s) : !s.n ? 'Not watched yet' : 'Last watched ' + low(near(s.last)) };
     }).filter(function (x) { return x.s.last !== day; }).sort(by(function (x) { return x.k + ' ' + x.p.n.toLowerCase(); }));
   }
+  function begins(u, d, k) { return u[d < W.weeks[0].a ? k + '0' : k]; }
   function weekOf(d) { return W.weeks.filter(function (w) { return d >= w.a && d <= add(w.a, 6); })[0] || null; }
   function dayWords(d, u) {
     var w = weekOf(d), k = w ? w.n + ' ' + u : '';
@@ -923,8 +924,8 @@ function team(D, source) {
       var x = dayWords(d, u), here = d === R.workday(), U = UNIT[u], o = trains() ? back('All units') : '';
       o += '<h2>' + U.n + '</h2>' + dayNav(d);
       o += '<h3 class="focus">' + (x && x.t ? '<small>The focus of the day</small>' + x.t : 'The huddle') + '</h3>' + wordsHtml(x, d);
-      o += heldHtml(u, d, 1, 'First huddle', x && x.a || U.a);
-      if (!x || !x.g || x.b) o += heldHtml(u, d, 2, 'Second huddle', x && x.b || U.b);
+      o += heldHtml(u, d, 1, 'First huddle', x && x.a || begins(U, d, 'a'));
+      if (!x || !x.g || x.b) o += heldHtml(u, d, 2, 'Second huddle', x && x.b || begins(U, d, 'b'));
       o += trainingHtml(u, d, x);
       return o + (here ? watchHtml(u) : '');
     },
@@ -1024,11 +1025,11 @@ function team(D, source) {
       var due = people(u.id).filter(function (p) { var s = state(p); return s.due && s.due <= day; }).length, today = r.filter(function (q) { return q.d === d; }).length, wk = r.filter(function (q) { return q.d >= week && q.d <= day; }).length;
       held1 += (h1 ? 1 : 0) + (noTwo ? (t.length ? 1 : 0) : h2 ? 1 : 0); all2 += 2;
       function cell(h, text) { return '<span class="h' + (h ? ' yes' : '') + '">' + (h ? D.tick : '') + text + '</span>'; }
-      return '<li>' + btn('unit', '<b>' + u.n + '</b><span class="hs">' + cell(h1, h1 ? 'First: ' + h1.q : 'First: ' + (x && x.a || u.a)) + (noTwo ? cell(t.length, 'Training' + (t.length ? '' : ': ' + x.x)) : cell(h2, h2 ? 'Second: ' + h2.q : 'Second: ' + (x && x.b || u.b)) + (x && x.x ? cell(t.length, 'Training') : '')) + '</span>'
+      return '<li>' + btn('unit', '<b>' + u.n + '</b><span class="hs">' + cell(h1, h1 ? 'First: ' + h1.q : 'First: ' + (x && x.a || begins(u, d, 'a'))) + (noTwo ? cell(t.length, 'Training' + (t.length ? '' : ': ' + x.x)) : cell(h2, h2 ? 'Second: ' + h2.q : 'Second: ' + (x && x.b || begins(u, d, 'b'))) + (x && x.x ? cell(t.length, 'Training') : '')) + '</span>'
         + '<small>' + (d >= W.starts || today ? many(today, 'card') + (d === day ? ' today, ' + wk + ' this week' : ' on this day') + (due && d === day ? ', ' + many(due, 'person', 'people') + ' to look at again' : '') : 'The cards start on ' + long(W.starts)) + '</small>', 'data-u="' + u.id + '"') + '</li>';
     }).join('');
     var off = R.all('people').filter(function (p) { return p.on && state(p).done; }).length;
-    return '<h2>All units</h2>' + dayNav(d) + '<p class="sum"><b>' + held1 + ' of ' + all2 + '</b> huddles held ' + low(near(d)) + '.' + (off ? ' ' + many(off, 'person is', 'people are') + ' signed off so far.' : '') + '</p><ul class="units2">' + rows + '</ul><p class="under">Press a unit: its words for the day, its huddles, and whom to watch.</p>';
+    return '<h2>All units</h2>' + dayNav(d) + '<p class="sum"><b>' + held1 + ' of ' + all2 + '</b> huddles written down ' + low(near(d)) + '.' + (d < W.starts ? ' Until ' + long(W.starts) + ' the units write their huddles in the training group.' : '') + (off ? ' ' + many(off, 'person is', 'people are') + ' signed off so far.' : '') + '</p><ul class="units2">' + rows + '</ul><p class="under">Press a unit: its words for the day, its huddles, and whom to watch.</p>';
   }
   function watchHtml(u) {
     var day = R.workday(), small = UNIT[u].small, o = '<h3>Whom to watch today</h3>', mine = R.all('rounds').filter(function (r) { return r.w === me().uid && r.d === day && !r.x; }).length, drafts = local(DRAFT)[whose()] || {};
