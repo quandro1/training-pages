@@ -384,7 +384,7 @@ function record(conf, env) {
   var store = env.store || window.localStorage, clock = env.clock || function () { return Date.now(); }, ask = env.fetch || function (u, o) { return fetch(u, o); };
   var BASE = 'projects/' + conf.project + '/databases/(default)/documents', DB = (conf.db || 'https://firestore.googleapis.com') + '/v1/' + BASE;
   var WHO = (conf.auth || 'https://identitytoolkit.googleapis.com') + '/v1/accounts:', AGAIN = (conf.again || 'https://securetoken.googleapis.com') + '/v1/token?key=' + conf.key;
-  var M = { out: [], bad: [] }, D = null, seen = {}, tok = null, hands = [], running = null, more = false, soon = 0, kept = true, trouble = '';
+  var M = { out: [], bad: [] }, D = null, seen = {}, tok = null, hands = [], running = null, more = false, soon = 0, tries = 0, PAUSES = env.again || (env.quiet ? [] : [5000, 20000, 60000]), kept = true, trouble = '';
   function read() {
     var t = null;
     if (!kept) return M;
@@ -636,13 +636,15 @@ function record(conf, env) {
     var locks = !env.store && typeof navigator !== 'undefined' && navigator.locks;
     running = (locks ? navigator.locks.request('training-record', round) : round()).then(function (ok) {
       running = null;
+      if (ok) tries = 0;
       fire();
       if (more) { more = false; return sync(); }
+      if (!ok && M.me && tries < PAUSES.length) soon = setTimeout(sync, PAUSES[tries++]);
       return ok;
     });
     return running;
   }
-  function later(ms) { if (ms < 0) return; clearTimeout(soon); soon = setTimeout(sync, ms); }
+  function later(ms) { tries = 0; if (ms < 0) return; clearTimeout(soon); soon = setTimeout(sync, ms); }
   function table(kind) {
     if (seen[kind]) return seen[kind];
     var t = {}, docs = M.me ? copy().docs[kind] || {} : {};

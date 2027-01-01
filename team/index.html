@@ -520,7 +520,7 @@ function record(conf, env) {
   var store = env.store || window.localStorage, clock = env.clock || function () { return Date.now(); }, ask = env.fetch || function (u, o) { return fetch(u, o); };
   var BASE = 'projects/' + conf.project + '/databases/(default)/documents', DB = (conf.db || 'https://firestore.googleapis.com') + '/v1/' + BASE;
   var WHO = (conf.auth || 'https://identitytoolkit.googleapis.com') + '/v1/accounts:', AGAIN = (conf.again || 'https://securetoken.googleapis.com') + '/v1/token?key=' + conf.key;
-  var M = { out: [], bad: [] }, D = null, seen = {}, tok = null, hands = [], running = null, more = false, soon = 0, kept = true, trouble = '';
+  var M = { out: [], bad: [] }, D = null, seen = {}, tok = null, hands = [], running = null, more = false, soon = 0, tries = 0, PAUSES = env.again || (env.quiet ? [] : [5000, 20000, 60000]), kept = true, trouble = '';
   function read() {
     var t = null;
     if (!kept) return M;
@@ -772,13 +772,15 @@ function record(conf, env) {
     var locks = !env.store && typeof navigator !== 'undefined' && navigator.locks;
     running = (locks ? navigator.locks.request('training-record', round) : round()).then(function (ok) {
       running = null;
+      if (ok) tries = 0;
       fire();
       if (more) { more = false; return sync(); }
+      if (!ok && M.me && tries < PAUSES.length) soon = setTimeout(sync, PAUSES[tries++]);
       return ok;
     });
     return running;
   }
-  function later(ms) { if (ms < 0) return; clearTimeout(soon); soon = setTimeout(sync, ms); }
+  function later(ms) { tries = 0; if (ms < 0) return; clearTimeout(soon); soon = setTimeout(sync, ms); }
   function table(kind) {
     if (seen[kind]) return seen[kind];
     var t = {}, docs = M.me ? copy().docs[kind] || {} : {};
@@ -927,7 +929,7 @@ function team(D, source) {
       o += heldHtml(u, d, 1, 'First huddle', x && x.a || begins(U, d, 'a'));
       if (!x || !x.g || x.b) o += heldHtml(u, d, 2, 'Second huddle', x && x.b || begins(U, d, 'b'));
       o += trainingHtml(u, d, x);
-      return o + (here ? watchHtml(u) : '');
+      return o + (here ? watchHtml(u) + practise() : '');
     },
     people: function () {
       var f = V.f || {}, chips = me().r === 'leader' ? '' : '<div class="chips">' + W.units.map(function (u) { return btn('pu', u.n, 'data-u="' + u.id + '" aria-pressed="' + (f.u === u.id) + '"'); }).join('') + '</div>';
@@ -991,7 +993,7 @@ function team(D, source) {
             can ? '<div class="row two">' + btn('relink', 'New link', 'data-a="' + a.id + '"', 'small') + btn('sure', 'Switch off', 'data-a="' + a.id + '"', 'small') + '</div>' : '') + '</li>'; }).join('') + '</ul>' : '';
       }
       var on = list.filter(function (a) { return a.on; });
-      return '<h2>Sign-ins</h2><p class="lead">Each person has an own link. A link is lost, or a phone? Press "New link": the old one stops working.</p>' + (V.msg ? '<p class="said bad">' + esc(V.msg) + '</p>' : '')
+      return '<h2>Sign-ins</h2><p class="lead">Each person has their own link. A link is lost, or a phone? Press "New link": the old one stops working.</p>' + (V.msg ? '<p class="said bad">' + esc(V.msg) + '</p>' : '')
         + group(W.names.head, on.filter(function (a) { return a.r === 'head'; })) + group('Trainers', on.filter(function (a) { return a.r === 'trainer'; })) + W.units.map(function (u) { return group(u.n, on.filter(function (a) { return a.r === 'leader' && a.u === u.id; })); }).join('')
         + '<h3>A new leader</h3><p class="under">Choose the unit.</p><div class="chips">' + W.units.map(function (u) { return btn('signu', u.n, 'data-u="' + u.id + '" aria-pressed="' + (V.su === u.id) + '"'); }).join('') + '</div>'
         + (V.su ? '<ul class="recs">' + people(V.su).filter(function (p) { return !on.some(function (a) { return a.p === p.id; }); }).sort(by(function (p) { return (p.j === 'manager' ? '0' : '1') + p.n; })).map(function (p) { return '<li>' + btn('signnew', '<b>' + esc(p.n) + '</b><span>' + W.short[p.j] + '</span>', 'data-p="' + p.id + '"') + '</li>'; }).join('') + '</ul>' : '');
@@ -1031,9 +1033,13 @@ function team(D, source) {
     var off = R.all('people').filter(function (p) { return p.on && state(p).done; }).length;
     return '<h2>All units</h2>' + dayNav(d) + '<p class="sum"><b>' + held1 + ' of ' + all2 + '</b> huddles written down ' + low(near(d)) + '.' + (d < W.starts ? ' Until ' + long(W.starts) + ' the units write their huddles in the training group.' : '') + (off ? ' ' + many(off, 'person is', 'people are') + ' signed off so far.' : '') + '</p><ul class="units2">' + rows + '</ul><p class="under">Press a unit: its words for the day, its huddles, and whom to watch.</p>';
   }
+  function practise() {
+    var soon = R.workday() < W.starts, done = R.all('rounds').some(function (r) { return r.w === me().uid || r.wn === me().n; });
+    return done && !soon ? '' : '<p class="under">' + (soon ? 'Try it now' : 'Your first card? Try it') + ' on a made-up one: nothing is saved.</p>' + btn('watch', 'Practise with a card', 'data-p="test"');
+  }
   function watchHtml(u) {
     var day = R.workday(), small = UNIT[u].small, o = '<h3>Whom to watch today</h3>', mine = R.all('rounds').filter(function (r) { return r.w === me().uid && r.d === day && !r.x; }).length, drafts = local(DRAFT)[whose()] || {};
-    if (day < W.starts) return o + '<p class="under">The cards start on ' + long(W.starts) + '. Try it now on a made-up card: nothing is saved.</p>' + btn('watch', 'Practise with a card', 'data-p="test"');
+    if (day < W.starts) return o + '<p class="under">The cards start on ' + long(W.starts) + '.</p>';
     var begun = Object.keys(drafts).filter(function (id) { var p = R.one('people', id); return p && p.on && p.u === u; }), list = watchList(u).filter(function (x) { return begun.indexOf(x.p.id) < 0; });
     begun.forEach(function (id) { var p = R.one('people', id); o += '<section class="card"><h3>' + esc(p.n) + ' <span>' + W.short[p.j] + '</span></h3><p class="under">You began this card ' + low(near(drafts[id].d)) + ', ' + drafts[id].a + '.</p>' + btn('watch', 'Go on with it', 'data-p="' + id + '"', 'red') + '</section>'; });
     if (mine >= (small ? 1 : 2)) return o + '<p class="fin">' + D.tick + '<span><b>' + (small ? 'One person today: that is enough.' : 'Two people on this shift: that is enough.') + '</b> Somebody else? Choose the name under "People".</span></p>';
