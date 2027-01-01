@@ -32,6 +32,13 @@ a { color: inherit; text-underline-offset: 3px; }
 .top img { height: 42px; width: auto; }
 .top h1 { font-size: 20px; line-height: 1.2; letter-spacing: -.2px; }
 .top button { margin-left: auto; }
+.top button:not([hidden]) + button { margin-left: 0; }
+@media (max-width: 359px) { .top .wrap { gap: 8px; } .top h1 { font-size: 17px; } .top button { padding-left: 10px; padding-right: 10px; } }
+.sign { margin-bottom: 16px; }
+.sign form { display: grid; gap: 12px; margin-top: 12px; }
+.sign label { display: grid; gap: 4px; font-weight: 600; font-size: 16px; }
+.sign p + button { margin-top: 12px; }
+.kept #ddue, .kept .alone, html:not(.kept) .safe { display: none; }
 #fresh { background: #fdf8ec; border-top: 1px solid #e2cb98; }
 #fresh p { font-size: 16px; line-height: 1.35; font-weight: 600; }
 #fresh button { flex: none; }
@@ -385,6 +392,7 @@ function myDay(D, S, page) {
   function change(fn) {
     read(); fn(own());
     try { localStorage.setItem(KEY, JSON.stringify(M)); kept = true; } catch (e) { kept = false; }
+    page.changed();
     if (kept && !asked && navigator.storage && navigator.storage.persist) { asked = true; navigator.storage.persist().catch(function () {}); }
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -755,11 +763,23 @@ function myDay(D, S, page) {
     read();
     if (!one('#my').classList.contains('on') || !who) return;
     if (!one('#drec').hidden) { if (document.activeElement !== one('#rword')) records(); return; }
-    if ((shown || workday()) !== drawn || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) draw(); else light();
+    var i = document.activeElement, k = i.type === 'checkbox' && i.dataset.k;
+    if ((shown || workday()) === drawn && /^(INPUT|TEXTAREA|SELECT)$/.test(i.tagName) && i.closest('#dvisits, #where, #dwhich, #dpick')) { inHand(); light(); return; }
+    draw(); inHand();
+    if (k && (k = one('input[data-k="' + k + '"]', root))) k.focus({ preventScroll: true });
+  }
+  function inHand() {
+    var i = document.activeElement, v, at;
+    if (i.id === 'dnews') v = (own().d[drawn] || {}).u || '';
+    else if (i.dataset.v) v = (visits(drawn).filter(function (x) { return x.i === i.closest('details').dataset.i; })[0] || {})[i.dataset.v] || '';
+    if (v === undefined || v === i.value) return;
+    at = i.selectionStart; i.value = v;
+    try { if (at !== null) i.setSelectionRange(at, at); } catch (e) {  }
   }
   if (!page.sends) all('.text[data-how="copy"]', root).forEach(function (b) { b.classList.add('red'); });
 
   return {
+    kept: { read: read, own: own, change: change, report: report, workday: workday, recorded: recorded },
     open: function () { read(); shown = ''; flip('dday'); },
     late: function () { var now = workday(); return page.mine().filter(function (s) { return s.day < now && !S.done[page.own(s.k)]; }).length; },
     back: back,
@@ -774,7 +794,7 @@ function start(D, source) {
   var KEY = 'training-pages-v1', MOST = 10;
   function one(q, r) { return (r || document).querySelector(q); }
   function all(q, r) { return Array.prototype.slice.call((r || document).querySelectorAll(q)); }
-  var stored = true, until = '', at = '', saidTimer;
+  var stored = true, until = '', at = '', saidTimer, keeper = null;
   var S = {};
   try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { stored = false; }
   ['done', 'later', 'text', 'held', 'sent'].forEach(function (k) { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
@@ -785,9 +805,10 @@ function start(D, source) {
     S.who = p[1]; save(); return true;
   }
   linked();
-  window.addEventListener('hashchange', function () { if (linked()) { at = ''; until = ''; view('now', true); } });
+  window.addEventListener('hashchange', function () { if (linked()) { at = ''; until = ''; view('now', true); } if (keeper) keeper.start(); });
   function own(k) { return S.who + ' ' + k; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); stored = true; } catch (e) { stored = false; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); stored = true; } catch (e) { stored = false; } changed(); }
+  function changed() { if (keeper) keeper.changed(); }
   function again() {
     var t = null;
     if (!stored) return;
@@ -837,6 +858,11 @@ function start(D, source) {
     if (each) {
       var got = S.held[day] || {};
       each.textContent = Object.keys(D.planned[day]).map(function (u) { return u + ' ' + (got[u] === undefined ? '___' : got[u]); }).join(', ');
+    }
+    var rec = one('.rec', el), wrote = rec && keeper && keeper.huddles(day);
+    if (rec) {
+      rec.hidden = !wrote || !Object.keys(wrote).some(function (u) { return wrote[u]; });
+      rec.textContent = rec.hidden ? '' : 'Written down by the leaders so far: ' + Object.keys(wrote).map(function (u) { return u + ' ' + wrote[u]; }).join(', ') + '.';
     }
     var w = one('.weeksum', el);
     if (w) {
@@ -1092,6 +1118,7 @@ function start(D, source) {
     if (b.dataset.who) { S.who = b.dataset.who; at = ''; until = ''; save(); show(true); return; }
     if (b.id === 'change') { S.who = ''; at = ''; until = ''; save(); view('now', false); window.scrollTo(0, 0); return; }
     if (b.id === 'tolate') { view('my', false); my.before(); return; }
+    if (b.id === 'team') { location.href = D.team; return; }
     if (b.dataset.view) { if (b.dataset.view === 'now') at = ''; view(b.dataset.view, true); return; }
     if (b.dataset.go) { at = b.dataset.go; view('now', true); return; }
     if (b.classList.contains('ahead')) { until = b.dataset.day; at = ''; show(true); return; }
@@ -1172,6 +1199,18 @@ function start(D, source) {
     again();
     S.text[el.dataset.key + ':' + i.dataset.f] = i.value; i.removeAttribute('aria-invalid'); save(); fillStep(el);
   });
+  function stood() {
+    all('.step').forEach(function (el) {
+      var k = el.dataset.key, h = S.held[el.dataset.day] || {};
+      all('.fields input', el).forEach(function (i) { var v = S.text[k + ':' + i.dataset.f] || ''; if (i.value !== v) i.value = v; });
+      all('.units input', el).forEach(function (i) { i.checked = h[i.dataset.unit] === parseInt(i.value, 10); });
+    });
+  }
+  function took() {
+    var el = one('.step.on');
+    stood(); if (el) { fillStep(el); marks(el); }
+    awake();
+  }
   function awake() {
     again();
     if (one('#my').classList.contains('on')) my.back();
@@ -1179,11 +1218,7 @@ function start(D, source) {
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') awake(); });
   window.addEventListener('storage', function (ev) { if (ev.key === KEY) awake(); });
-  all('.step').forEach(function (el) {
-    var k = el.dataset.key;
-    all('.fields input', el).forEach(function (i) { var v = S.text[k + ':' + i.dataset.f]; if (v) i.value = v; });
-    all('.units input', el).forEach(function (i) { var h = S.held[el.dataset.day]; if (h && h[i.dataset.unit] === parseInt(i.value, 10)) i.checked = true; });
-  });
+  stood();
   all('#share .chips button').forEach(function (b) { if (b.dataset.from && today() >= b.dataset.from) b.dataset.set = b.dataset.later; });
   one('#keepall').hidden = !source.all;
   if (!canText) all('.text[data-how="send"]').forEach(function (b) { b.hidden = true; });
@@ -1194,15 +1229,20 @@ function start(D, source) {
   all('.one').forEach(function (b) { b.textContent = shares ? 'Share' : 'Save'; });
   all('.sharehow').forEach(function (p) { p.textContent = !shares ? D.how.computer : p.dataset.n === '1' ? D.how.single : D.how.phone; });
   document.documentElement.classList.add('js');
-  var my = myDay(D, S, { one: one, all: all, esc: esc, two: two, mine: mine, own: own, again: again, save: save, say: say, saveFiles: saveFiles, phone: phone, sends: phone && canText,
+  var my = myDay(D, S, { one: one, all: all, esc: esc, two: two, mine: mine, own: own, again: again, save: save, changed: changed, say: say, saveFiles: saveFiles, phone: phone, sends: phone && canText,
     open: function (k) { at = k; view('now', true); } });
   view('now', false);
+  one('#team').hidden = !D.record;
+  if (D.record) keeper = dayRecord(D, S, { one: one, all: all, again: again, save: save, view: view, say: say, took: took,
+    fill: function () { var el = one('.step.on'); if (el && one('.rec', el)) fillStep(el); } }, my);
+  if (D.record) window.record_ = keeper.record;
 }
 
+var PAGE = { keep: "training-pages-key", cache: "training", run: start };
 
 (function () {
   'use strict';
-  var KEEP = 'training-pages-key', box = document.getElementById('load');
+  var KEEP = PAGE.keep, CACHE = PAGE.cache, box = document.getElementById('load');
   function tell(title, words) {
     box.innerHTML = '';
     var h = document.createElement('h2'), p = document.createElement('p');
@@ -1219,7 +1259,7 @@ function start(D, source) {
   if (!raw) { tell('Please open it from the chat', 'This address alone does not open the page. Go to the WhatsApp message with the link and press the blue line there. Did you copy it? Then copy the whole line, to its very end.'); return; }
   if (!window.crypto || !crypto.subtle || !window.TextDecoder) { tell('This browser cannot open the page', 'Please open the link in Chrome, or in Safari on an iPhone.'); return; }
   if ('serviceWorker' in navigator && window.caches) {
-    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { return caches.open('training'); })
+    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { return caches.open(CACHE); })
       .then(function (c) { return c.addAll(['./', 'd/page.bin']); }).then(function () { document.documentElement.dataset.kept = 'yes'; })
       .catch(function () {  });
   }
@@ -1251,10 +1291,12 @@ function start(D, source) {
       });
     }
     return open('page').then(function (buf) {
-      var d = JSON.parse(new TextDecoder().decode(buf)), P = d.data.papers, G = d.data.pictures, seen = {};
+      var d = JSON.parse(new TextDecoder().decode(buf)), P = d.data.papers || {}, G = d.data.pictures || {}, seen = {};
       document.getElementById('app').innerHTML = d.body;
       box.remove();
       var source = {
+        key: raw,
+        json: function (f) { return open(f).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); }); },
         paper: function (id) { return open(P[id].f).then(function (b) { return new File([b], P[id].n, { type: 'application/pdf' }); }); },
         picture: function (id, page) {
           var f = G[id + ' ' + page];
@@ -1269,10 +1311,10 @@ function start(D, source) {
         }
       };
       document.addEventListener('visibilitychange', newer);
-      start(d.data, source);
+      PAGE.run(d.data, source);
       setInterval(newer, 30 * 60 * 1000);
-      if (window.caches) caches.open('training').then(function (c) {
-        var now = Object.keys(P).map(function (k) { return P[k].f; }).concat(Object.keys(G).map(function (k) { return G[k]; }), ['page']);
+      if (window.caches) caches.open(CACHE).then(function (c) {
+        var now = Object.keys(P).map(function (k) { return P[k].f; }).concat(Object.keys(G).map(function (k) { return G[k]; }), d.data.files || [], ['page']);
         return c.keys().then(function (list) {
           list.forEach(function (r) { var x = /\/d\/([^/]+)\.bin/.exec(r.url); if (x && now.indexOf(x[1]) < 0) c.delete(r); });
         });
