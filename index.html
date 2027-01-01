@@ -75,9 +75,11 @@ html:not(.js) .jsonly, html:not(.js) .trained { display: none; }
 #hello h2 { font-size: 24px; margin-bottom: 6px; }
 #hello p { font-size: 17.5px; margin: 0; }
 #hello p + p { margin-top: 10px; }
-#hello button, #news button { margin-top: 14px; }
-#news { border: 0; background: var(--ink); color: #fff; padding: 16px 20px 18px; margin-bottom: 16px; }
-#news p { font-size: 17px; }
+#hello button, .news button { margin-top: 14px; }
+.news { border: 0; background: var(--ink); color: #fff; padding: 16px 20px 18px; margin-bottom: 16px; }
+.news p { font-size: 17px; }
+#catch { margin: 0 0 14px; }
+#catch button { margin-top: 10px; }
 .ask .both { display: grid; gap: 12px; margin-top: 22px; }
 .ask .both button { font-size: 20px; min-height: 64px; }
 
@@ -147,7 +149,11 @@ html:not(.js) .act, html:not(.js) .row, html:not(.js) .more, html:not(.js) .unit
 .fields { display: grid; gap: 12px; margin-top: 16px; }
 .fields label { display: grid; gap: 4px; font-weight: 600; font-size: 16px; }
 .fields.days { grid-template-columns: repeat(3, 1fr); }
-input[type=text], input[type=number], input[type=url] { font: 17px/1.3 var(--font); color: var(--ink); background: #fff; border: 1px solid #8b9099; border-radius: 8px; padding: 11px 12px; min-height: 48px; width: 100%; caret-color: var(--red); }
+input[type=text], input[type=number], input[type=url], input[type=time], input[type=date], input[type=search], select, textarea { font: 17px/1.3 var(--font); color: var(--ink); background: #fff;
+  border: 1px solid #8b9099; border-radius: 8px; padding: 11px 12px; min-height: 48px; width: 100%; min-width: 0; caret-color: var(--red); }
+input[type=time], input[type=date], input[type=search] { -webkit-appearance: none; appearance: none; text-align: left; }
+::-webkit-date-and-time-value { text-align: left; }
+textarea { display: block; line-height: 1.45; resize: vertical; }
 input[aria-invalid=true] { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
 .units { margin-top: 16px; border-top: 1px solid var(--line); }
 .units fieldset { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 7px 0; }
@@ -178,6 +184,69 @@ input[aria-invalid=true] { border-color: var(--red); box-shadow: 0 0 0 1px var(-
 .wk summary span { display: block; font-size: 15.5px; font-weight: 400; color: var(--mid); }
 .wk .dayhead { margin-top: 16px; font-size: 18.5px; }
 .wk > div > .dayhead:first-child { margin-top: 4px; }
+
+
+.flip { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0 16px; }
+.flip button { border-radius: 10px 0 0 10px; padding: 10px 6px; }
+.flip button + button { border-radius: 0 10px 10px 0; border-left: 0; }
+.flip button[aria-pressed=true] { color: #fff; background: var(--ink); border-color: var(--ink); }
+.dnav { display: grid; grid-template-columns: 56px 1fr 56px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.dnav button { display: grid; place-items: center; padding: 0; border: 0; background: none; }
+.dnav button:hover { background: var(--bg); }
+.dnav button svg { width: 26px; height: 26px; }
+.dd { position: relative; display: grid; justify-items: center; align-content: center; min-height: 66px; padding: 8px 2px 9px; }
+.view .dd h3 { margin: 0; font-size: 21px; text-align: center; }
+.dd > span { display: flex; align-items: center; gap: 6px; font-size: 16px; color: var(--mid); }
+.dd svg { width: 18px; height: 18px; }
+.dd input[type=date] { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+.dd:focus-within { outline: 3px solid var(--red); outline-offset: -2px; border-radius: 8px; }
+#dtoday { margin-top: 10px; }
+#where { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; margin-top: 12px; }
+.q { font-size: 18px; font-weight: 600; }
+#where > .red { width: 100%; margin-top: 12px; }
+#where .two + .q { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+#dwhich { margin-top: 16px; }
+.todo { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.todo:empty { display: none; }
+.todo li { display: grid; grid-template-columns: 50px 1fr; border-top: 1px solid var(--line); }
+.todo li:first-child { border-top: 0; }
+.tk { display: grid; place-items: center; cursor: pointer; }
+.tk input { width: 25px; height: 25px; margin: 0; accent-color: var(--ok); cursor: pointer; }
+.todo .tx { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-content: center; text-align: left; width: 100%; min-height: 56px; padding: 9px 14px 10px 2px; border: 0; border-radius: 0;
+  background: none; font-weight: 400; }
+.todo .tx:hover { background: var(--bg); }
+.tx time { font-weight: 700; font-size: 15.5px; }
+.tx small { grid-area: 1 / 2; font-size: 15px; color: var(--mid); }
+.tx .tt { grid-area: 2 / 1 / 3 / 3; overflow-wrap: anywhere; }
+.tx time:empty { display: none; }
+.tx time:empty + .tt + small { grid-column: 1 / 3; }
+.todo .x .tt { color: var(--mid); }
+#dbefore { margin: 0 0 12px; }
+#dbefore .todo { border-width: 1px 0; border-radius: 0; }
+#dallpart button { margin-top: 8px; }
+#dundo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+#dadd, #dvisit { margin-top: 12px; }
+#dform { display: grid; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 12px; }
+#dform label, .visit label, .filters label { display: grid; gap: 4px; font-weight: 600; font-size: 16px; }
+#dform .under, #dform .row, #dform .said { margin: 0; }
+#dform .small, .visit .small { justify-self: start; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.visit summary { overflow-wrap: anywhere; }
+.visit > div { display: grid; gap: 14px; padding-top: 2px; }
+.visit .said { margin: 0; min-height: 0; }
+#dnews { margin-top: 10px; }
+#dsent { margin-top: 4px; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.filters label:last-child { grid-column: 1 / -1; }
+#rsum { margin-top: 18px; }
+#rsum td:first-child { width: auto; overflow-wrap: anywhere; }
+#rsum td + td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.recs { list-style: none; margin-top: 12px; }
+.recs li { border-bottom: 1px solid var(--line); }
+.recs button { display: grid; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 11px 2px; font-weight: 400; }
+.recs button:hover { background: #e9ebee; }
+.recs b { font-weight: 600; }
+.recs span { font-size: 16px; color: var(--mid); overflow-wrap: anywhere; }
 
 
 .view h4, #lesson h4 { font-size: 17.5px; line-height: 1.3; margin: 20px 0 6px; }
@@ -301,6 +370,405 @@ dialog .low { display: flex; justify-content: center; padding: 0 12px 28px; }
 <div id="app"></div>
 <script>
 
+function myDay(D, S, page) {
+  'use strict';
+  var KEY = 'training-day-v1', ENDS = 6, W = D.my.words, one = page.one, all = page.all, esc = page.esc, two = page.two, root = one('#my');
+  var M = {}, kept = true, asked = false, who = '', shown = '', drawn = '', edit = '', undo = [], fresh = '', other = false, which = false, whichOther = false, moved = 0;
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function read() {
+    var t;
+    try { t = localStorage.getItem(KEY); kept = true; } catch (e) { kept = false; return; }
+    try { t = JSON.parse(t); if (t && typeof t === 'object') M = t; } catch (e) {  }
+  }
+  function own() { var p = M[S.who] = M[S.who] || {}; p.t = p.t || {}; p.d = p.d || {}; return p; }
+  function change(fn) {
+    read(); fn(own());
+    try { localStorage.setItem(KEY, JSON.stringify(M)); kept = true; } catch (e) { kept = false; }
+    if (kept && !asked && navigator.storage && navigator.storage.persist) { asked = true; navigator.storage.persist().catch(function () {}); }
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function iso(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function noon(day) { var p = day.split('-'); return new Date(+p[0], p[1] - 1, +p[2], 12); }
+  function plus(day, n) { var d = noon(day); d.setDate(d.getDate() + n); return iso(d); }
+  function workday(ts) { return iso(new Date((ts || Date.now()) - ENDS * 3600000)); }
+  function weekday(day) { return DAYS[noon(day).getDay()]; }
+  function name(day, year) { var d = noon(day); return weekday(day) + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + (year ? ' ' + d.getFullYear() : ''); }
+  function near(day, from) { return Math.abs(noon(day) - noon(from)) < 6.5 * 86400000 ? weekday(day) : name(day); }
+  function mins(h) { var p = h.split(':'); return p[0] * 60 + (+p[1]); }
+  function late(h) { var m = mins(h); return m < ENDS * 60 ? m + 1440 : m; }
+  function hm(h) { var m = mins(h), a = Math.floor(m / 60), b = m % 60; return m === 720 ? '12 noon' : (a % 12 || 12) + (b ? ':' + two(b) : '') + (a < 12 ? ' AM' : ' PM'); }
+  function clockOf(ts) { var d = new Date(ts || Date.now()); return two(d.getHours()) + ':' + two(d.getMinutes()); }
+  function span(n) { var h = Math.floor(n / 60), m = n % 60; return h && m ? h + ' h ' + m + ' min' : h ? h + ' h' : m + ' min'; }
+  function tight(t) { return t.replace(/(\d) (AM|PM|h|min|noon)\b/g, '$1\u00a0$2'); }
+  function count(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function due(t, day) { return t.r === 'week' ? plus(day, -((noon(day).getDay() - noon(t.d).getDay() + 7) % 7)) : day; }
+  function ticked(t, from) { var end = plus(from, t.r === 'week' ? 7 : 1); return Object.keys(t.x || {}).sort().filter(function (d) { return d >= from && d < end; })[0] || ''; }
+  function stepDay(s) { var x = S.done[page.own(s.k)]; return !x ? '' : x > 1e12 ? workday(x) : s.day; }
+  function items(day) {
+    var now = workday(), p = own(), list = page.mine().map(function (s) {
+      var m = /(\d{1,2})(?::(\d\d))? (AM|PM|noon)/.exec(s.when);
+      return { k: 's:' + s.k, step: 1, t: s.title, h: m ? two(m[1] % 12 + (m[3] === 'AM' ? 0 : 12)) + ':' + (m[2] || '00') : '', w: s.when, from: s.day, done: stepDay(s), rep: '' };
+    });
+    Object.keys(p.t).forEach(function (id) {
+      var t = p.t[id], x = Object.keys(t.x || {}).sort(), from = t.d, done = x[0] || '';
+      if (t.gone) return;
+      if (t.r) {
+        from = due(t, day);
+        if (from < t.d || (t.e && from >= t.e)) return;
+        done = ticked(t, from);
+      }
+      list.push({ k: 't:' + id, t: t.t, h: t.h, w: t.h ? hm(t.h) : '', from: from, done: done, rep: t.r === 'day' ? 'every day' : t.r ? 'every ' + weekday(t.d) : '' });
+    });
+    return list.filter(function (x) { return day > now ? x.from === day : x.from <= day && (!x.done || x.done >= day) || x.done === day; })
+      .map(function (x, i) { x.i = i; return x; }).sort(function (a, b) { return (a.h ? late(a.h) : 9999) - (b.h ? late(b.h) : 9999) || a.i - b.i; });
+  }
+  function before(day) { return function (x) { return x.from < day && x.done !== day; }; }
+  function today(day) { return function (x) { return x.from === day || x.done === day; }; }
+  function visits(day) { return ((own().d[day] || {}).v || []).slice().sort(function (a, b) { return (a.a ? late(a.a) : 9999) - (b.a ? late(b.a) : 9999); }); }
+  function lasts(v) { return v.a && v.z ? (mins(v.z) - mins(v.a) + 1440) % 1440 : 0; }
+  function times(v, day) { return !v.a ? (v.z ? 'until ' + hm(v.z) : '') : v.z ? hm(v.a) + ' to ' + hm(v.z) + ', ' + span(lasts(v)) : 'from ' + hm(v.a) + (day === workday() ? ', ' + W.still : ''); }
+  function running() {
+    var p = own(), now = workday(), hit = null;
+    Object.keys(p.d).sort().forEach(function (d) { if (d <= now && d >= plus(now, -6)) (p.d[d].v || []).forEach(function (v) { if (v.a && !v.z) hit = { d: d, v: v }; }); });
+    return hit;
+  }
+  function touch(p, day) { var d = p.d[day] = p.d[day] || {}; d.v = d.v || []; d.c = Date.now(); return d; }
+  function visitOf(p, day, id) { return touch(p, day).v.filter(function (v) { return v.i === id; })[0] || {}; }
+  function add(day, place, came) {
+    var v = { i: uid(), p: place, a: came, z: '', t: '' };
+    change(function (p) { touch(p, day).v.push(v); });
+    return v.i;
+  }
+  function rooms(list, day) {
+    var wordy = list.some(function (v) { return (v.t || '').trim(); });
+    return list.map(function (v) { var w = times(v, day), t = (v.t || '').trim(); return v.p + (w ? ', ' + w : '') + (t ? '\n' + t : ''); }).join(wordy ? '\n\n' : '\n') + (wordy ? '\n' : '');
+  }
+  function report(day) {
+    var out = ['*' + W.title + ', ' + name(day, true) + '*', D.people[S.who]], v = visits(day), sum = v.reduce(function (n, x) { return n + lasts(x); }, 0), list = items(day);
+    var line = function (x) { return '\u2022 ' + (x.w ? x.w + ', ' : '') + x.t; };
+    if (v.length) out.push('', '*' + W.where + '*', rooms(v, day) + (v.length > 1 && sum ? '\n' + W.sum + ': ' + span(sum) : ''));
+    var done = list.filter(function (x) { return x.done === day; }), open = list.filter(function (x) { return x.done !== day; });
+    var old = open.filter(function (x) { return x.step && x.from < day; }).length;
+    open = open.filter(function (x) { return !(x.step && x.from < day); }).map(function (x) {
+      return line(x) + (x.from < day ? ', open since ' + near(x.from, day) : '') + (x.done ? ', done on ' + near(x.done, day) : '');
+    });
+    if (old) open.push('\u2022 ' + count(old, W.old[0]) + ' ' + W.old[1]);
+    if (done.length) out.push('', '*' + W.done + '*', done.map(line).join('\n'));
+    if (open.length) out.push('', '*' + W.open + '*', open.join('\n'));
+    var news = ((own().d[day] || {}).u || '').trim();
+    if (news) out.push('', '*' + W.news + '*', news);
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function hash(t) {
+    var h = 5381, i; t = t.replace(/, done on .*$/gm, '');
+    for (i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function row(x, day) {
+    var note = (x.from < day && x.done !== day ? [near(x.from, day)] : x.rep ? [x.rep] : []).concat(x.step ? ['Training'] : []);
+    if (x.done && x.done !== day) note.push('done on ' + near(x.done, day));
+    return '<li' + (x.done ? ' class="x"' : '') + '><label class="tk"><input type="checkbox" data-k="' + esc(x.k) + '"' + (x.done ? ' checked' : '') + '></label><button type="button" class="tx" data-k="' + esc(x.k) + '"><time>' +
+      tight(esc(x.w)) + '</time><span class="tt">' + esc(x.t) + '</span>' + (note.length ? '<small>' + note.join(', ') + '</small>' : '') + '</button></li>';
+  }
+  function rows(box, list, day) {
+    box.innerHTML = list.map(function (x) { return row(x, day); }).join('');
+    all('li', box).forEach(function (li, i) { one('input', li).setAttribute('aria-label', 'Done: ' + list[i].t); });
+  }
+  function chips(attr) {
+    return '<div class="chips">' + D.my.places.map(function (p) { return '<button type="button" data-' + attr + '="' + p + '">' + p + '</button>'; }).join('') + '<button type="button" data-' + attr + '="?">' + D.my.other + '</button></div>';
+  }
+  function place(day, now) {
+    var box = one('#where'), r = running(), o = '';
+    box.hidden = day !== now;
+    if (r && r.d === now) o = '<p class="q">' + esc(D.my.at[r.v.p] || 'At ' + r.v.p) + '. You came at ' + tight(hm(r.v.a)) + '.</p><button type="button" class="red" data-leave="1">I am leaving</button>';
+    else {
+      if (r) o = '<p class="q">' + esc(r.v.p) + ', ' + near(r.d, now) + ' from ' + tight(hm(r.v.a)) + '. When did you leave?</p><div class="row two"><input type="time" id="dleft" aria-label="When did you leave?">' +
+        '<button type="button" data-leave="1">Save</button></div>';
+      o += '<p class="q">Where are you now?</p>' + chips('here') + (other ? '<div class="row two"><input type="text" id="dplace" maxlength="60" autocomplete="off" aria-label="Which place?"><button type="button" class="red" id="dthere">I am here</button></div>' : '');
+    }
+    box.innerHTML = o;
+  }
+  function places(day) {
+    var box = one('#dvisits'), open = fresh ? [fresh] : all('details[open]', box).map(function (d) { return d.dataset.i; }), list = visits(day);
+    fresh = '';
+    box.innerHTML = list.map(function (v) {
+      return '<details class="wk visit" data-i="' + esc(v.i) + '"' + (open.indexOf(v.i) >= 0 ? ' open' : '') + '><summary>' + esc(v.p) + '<span></span></summary><div><div class="duo"><label>Came<input type="time" data-v="a"></label>' +
+        '<label>Left<input type="time" data-v="z"></label></div><p class="said bad odd" hidden>More than 16 hours. Do the two times fit?</p><label>What I did there<textarea rows="3" data-v="t"></textarea></label>' +
+        '<select data-quick="1" aria-label="Add a usual line"><option value="">Add a usual line ...</option>' + D.my.quick.map(function (q) { return '<option>' + q + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="small" data-drop="1">Take this visit out</button></div></details>';
+    }).join('');
+    all('details', box).forEach(function (el, i) { ['a', 'z', 't'].forEach(function (k) { one('[data-v="' + k + '"]', el).value = list[i][k] || ''; }); });
+    one('#dvisit').hidden = which;
+    one('#dwhich').hidden = !which;
+    one('#dwhich').innerHTML = !which ? '' : '<p class="q">Where were you?</p>' + chips('was') +
+      (whichOther ? '<div class="row two"><input type="text" maxlength="60" autocomplete="off" aria-label="Which place?"><button type="button" class="red" data-ok="1">Add it</button></div>' : '');
+  }
+  function light() {
+    var v = visits(drawn), sum = 0, text = report(drawn), msg = one('#dreport .msg'), s = (own().d[drawn] || {}).s;
+    all('#dvisits details').forEach(function (el) {
+      var x = v.filter(function (y) { return y.i === el.dataset.i; })[0] || {}, n = lasts(x);
+      one('summary span', el).textContent = tight(times(x, drawn) || 'The two times are missing');
+      one('.odd', el).hidden = n <= 960;
+      sum += n;
+    });
+    one('#dtime').textContent = sum ? tight(span(sum)) : '';
+    msg.textContent = text;
+    one('#dreport .more').hidden = msg.classList.contains('open') || msg.scrollHeight <= msg.clientHeight + 4;
+    one('#dsent').textContent = !s ? '' : tight('Last sent or copied: ' + name(iso(new Date(s.at))) + ', ' + hm(clockOf(s.at)) + '.' + (s.h !== hash(text) ? ' Something changed after that. Send it again?' : ''));
+    one('#dkeep').hidden = kept;
+  }
+  function draw() {
+    if (who !== S.who) { who = S.who; shown = drawn = edit = fresh = ''; undo = []; other = which = whichOther = false; one('#dform').hidden = true; }
+    one('#dwho').hidden = !!who; one('#dmain').hidden = !who;
+    if (!who) return;
+    var now = workday(), day = shown || now, turned = day !== drawn, f = one('#dform').elements, list = items(day), old = list.filter(before(day)).sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; }), plan = list.filter(today(day)), steps = old.filter(function (x) { return x.step; }).length, news = one('#dnews'), p = own();
+    if (turned && !edit && f.d.value === drawn) f.d.value = day;
+    drawn = day;
+    one('#dname').textContent = name(day);
+    one('#dwhen').textContent = day === now ? 'today' : day === plus(now, -1) ? 'yesterday' : day === plus(now, 1) ? 'tomorrow' : noon(day).getFullYear();
+    one('#dpick').value = day;
+    one('#dtoday').hidden = day === now;
+    place(day, now);
+    one('#dcount').textContent = plan.length ? plan.filter(function (x) { return x.done === day; }).length + ' of ' + plan.length + ' done' : '';
+    one('#dbefore').hidden = !old.length;
+    one('#dbefore summary span').textContent = count(old.length, 'thing') + (steps && steps < old.length ? ', ' + steps + ' of the training' : '');
+    rows(one('#dbefore ul'), old, day);
+    one('#dallpart').hidden = day !== now || !steps;
+    one('#dall').textContent = steps === 1 ? 'The training step was done on its day' : 'All ' + steps + ' training steps were done on their day';
+    one('#dundo').hidden = !undo.length;
+    one('#dundo span').textContent = count(undo.length, 'training step') + (undo.length === 1 ? ' is' : ' are') + ' ticked now.';
+    rows(one('#dlist'), plan, day);
+    one('#dnone').hidden = !!plan.length;
+    places(day);
+    if (turned || document.activeElement !== news) news.value = (p.d[day] || {}).u || '';
+    light();
+    var first = Object.keys(p.d).sort()[0];
+    one('#ddue').hidden = !(first && first < plus(now, -6) && (p.k || 0) < Date.now() - 7 * 86400000);
+  }
+  function recorded() {
+    var p = own(), got = {}, now = workday();
+    Object.keys(p.d).forEach(function (d) { if ((p.d[d].v || []).length || (p.d[d].u || '').trim()) got[d] = 1; });
+    Object.keys(p.t).forEach(function (id) { if (!p.t[id].gone) Object.keys(p.t[id].x || {}).forEach(function (d) { got[d] = 1; }); });
+    page.mine().forEach(function (s) { var d = stepDay(s); if (d) got[d] = 1; });
+    return Object.keys(got).filter(function (d) { return d <= now; }).sort().reverse();
+  }
+  function sums(days, only) {
+    var got = {}, order = D.my.places.slice();
+    days.forEach(function (d) {
+      var seen = {};
+      visits(d).forEach(function (v) {
+        if (only && v.p !== only) return;
+        if (order.indexOf(v.p) < 0) order.push(v.p);
+        got[v.p] = got[v.p] || [v.p, 0, 0];
+        if (!seen[v.p]) { seen[v.p] = 1; got[v.p][1] += 1; }
+        got[v.p][2] += lasts(v);
+      });
+    });
+    return order.filter(function (p) { return got[p]; }).map(function (p) { return got[p]; });
+  }
+  function written(d, only) {
+    var v = visits(d).filter(function (x) { return !only || x.p === only; }), u = ((own().d[d] || {}).u || '').trim(), done = items(d).filter(function (x) { return x.done === d; }).map(function (x) { return x.t; });
+    return '*' + name(d) + '*' + (v.length ? '\n' + rooms(v, d).trim() : '') + (!only && done.length ? '\n' + W.done + ': ' + done.join('; ') : '') + (!only && u ? '\n' + W.news + ': ' + u : '');
+  }
+  function options(sel, list, value) {
+    sel.innerHTML = list.map(function (x) { return '<option value="' + esc(x[0]).replace(/"/g, '&quot;') + '">' + esc(x[1]) + '</option>'; }).join('');
+    sel.value = value;
+    if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+  }
+  function records() {
+    var every = recorded(), m = one('#rmonth'), pl = one('#rplace'), now = workday().slice(0, 7), months = every.map(function (d) { return d.slice(0, 7); }).concat(now).sort().reverse(), places_ = sums(every).map(function (x) { return x[0]; });
+    months = months.filter(function (x, i) { return months.indexOf(x) === i; });
+    options(m, months.map(function (x) { return [x, MONTHS[x.slice(5) - 1] + ' ' + x.slice(0, 4)]; }).concat([['', 'All months']]), m.options.length ? m.value : now);
+    options(pl, [['', 'All places']].concat(places_.map(function (x) { return [x, x]; })), pl.value);
+    var word = one('#rword').value.trim().toLowerCase(), only = pl.value;
+    var days = every.filter(function (d) {
+      return (!m.value || d.slice(0, 7) === m.value) && (!only || visits(d).some(function (v) { return v.p === only; })) && (!word || written(d).toLowerCase().indexOf(word) >= 0);
+    });
+    var sum = sums(days, only), plain = function (x) { return count(x[1], 'day') + (x[2] ? ', ' + span(x[2]) : ''); };
+    one('#rsum').innerHTML = sum.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + count(x[1], 'day') + '</td><td>' + (x[2] ? tight(span(x[2])) : '') + '</td></tr>'; }).join('');
+    one('#rsum').hidden = !sum.length;
+    one('#rlist').innerHTML = days.map(function (d) {
+      var at = sums([d]).map(function (x) { return x[0] + (x[2] ? ' ' + span(x[2]) : ''); }), done = items(d).filter(function (x) { return x.done === d; }).length;
+      return '<li><button type="button" data-open="' + d + '"><b>' + name(d) + '</b><span>' + tight(esc(at.join(', ') || (done ? count(done, 'task') + ' done' : 'Key updates'))) + '</span></button></li>';
+    }).join('');
+    one('#rnone').hidden = !!days.length;
+    one('#rpart').hidden = !days.length;
+    var head = '*' + [D.people[S.who], m.value ? m.options[m.selectedIndex].text : 'all months'].concat(only ? [only] : []).concat(word ? ['"' + one('#rword').value.trim() + '"'] : []).join(', ') + '*';
+    one('#rpart .msg').textContent = [head + (sum.length ? '\n' + (only ? plain(sum[0]) : sum.map(function (x) { return x[0] + ': ' + plain(x); }).join('\n')) : '')]
+      .concat(days.map(function (d) { return written(d, only); })).join('\n\n');
+    var msg = one('#rpart .msg');
+    one('#rpart .more').hidden = msg.classList.contains('open') || msg.scrollHeight <= msg.clientHeight + 4;
+  }
+  function flip(id) {
+    all('.flip button', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.flip === id)); });
+    one('#dday').hidden = id !== 'dday'; one('#drec').hidden = id !== 'drec';
+    if (id === 'drec') records(); else draw();
+  }
+  function saveCopy() {
+    var p = own(), mine = { done: {}, text: S.text, held: S.held };
+    Object.keys(S.done).forEach(function (k) { if (k.indexOf(S.who + ' ') === 0) mine.done[k] = S.done[k]; });
+    var text = recorded().map(report).join('\n\n\n') + '\n\n\n' + W.copy + '\n' + JSON.stringify({ what: 'my-day', who: S.who, mine: { t: p.t, d: p.d }, steps: mine });
+    var f = new File([text], D.my.file + ' ' + D.people[S.who] + ' ' + name(iso(new Date()), true).replace(/^\w+ /, '') + '.txt', { type: 'text/plain' }), said = one('#csaid'), can = false;
+    var ok = function (words) { change(function (o) { o.k = Date.now(); }); page.say(said, words, 'ok'); };
+    try { can = page.phone && !!navigator.canShare && navigator.canShare({ files: [f] }); } catch (e) { can = false; }
+    if (!can) { page.saveFiles([f]); ok('Saved in Downloads.'); return; }
+    navigator.share({ files: [f] }).then(function () { ok('The copy is on its way.'); }, function (e) { if (e.name !== 'AbortError') page.say(said, 'The share window did not open. Please press the button once more.', 'bad'); });
+  }
+  function loadCopy(f) {
+    f.text().then(function (t) {
+      var x = null, said = one('#csaid');
+      try { x = JSON.parse(t.slice(t.lastIndexOf('\n{') + 1)); } catch (e) { x = null; }
+      if (!x || x.what !== 'my-day' || !x.mine || !D.people[x.who]) { page.say(said, 'This file is no copy of "My day". Its name begins with "' + D.my.file + '".', 'bad'); return; }
+      if (x.who !== S.who) { page.say(said, 'This is the copy of ' + D.people[x.who] + '.', 'bad'); return; }
+      change(function (p) {
+        ['t', 'd'].forEach(function (k) { Object.keys(x.mine[k] || {}).forEach(function (id) { var a = p[k][id], b = x.mine[k][id]; if (!a || (b.c || 0) > (a.c || 0)) p[k][id] = b; }); });
+      });
+      page.again();
+      ['done', 'text', 'held'].forEach(function (k) { Object.keys((x.steps || {})[k] || {}).forEach(function (id) { if (S[k][id] === undefined) S[k][id] = x.steps[k][id]; }); });
+      page.save();
+      records();
+      page.say(said, 'Loaded. ' + count(recorded().length, 'day') + ' stand here now.', 'ok');
+    });
+  }
+  function see(el, focus) { if (!el) return; el.scrollIntoView({ block: 'nearest' }); if (focus) focus.focus({ preventScroll: false }); }
+  function form(id) {
+    var f = one('#dform'), e = f.elements, t = id ? own().t[id] : null;
+    edit = id || '';
+    e.t.value = t ? t.t : ''; e.d.value = t ? t.d : drawn; e.h.value = t ? t.h : ''; e.r.value = t ? t.r : '';
+    one('#dsave').textContent = t ? 'Save' : 'Add';
+    one('#dgone').hidden = !t;
+    page.say(one('.said', f), '');
+    e.t.removeAttribute('aria-invalid');
+    f.hidden = false;
+    see(f, e.t);
+  }
+  function saveTask() {
+    var f = one('#dform'), e = f.elements, now = workday(), said = one('.said', f), was = edit;
+    var x = { t: e.t.value.trim(), d: e.d.value || drawn, h: e.h.value, r: e.r.value, x: {}, c: Date.now() };
+    if (!x.t) { e.t.setAttribute('aria-invalid', 'true'); page.say(said, 'Write down what there is to do.', 'bad'); e.t.focus(); return; }
+    e.t.removeAttribute('aria-invalid');
+    change(function (p) {
+      var o = was && p.t[was], from;
+      if (o && o.r && Object.keys(o.x || {}).some(function (d) { return d < now; })) {
+        from = due(o, now);
+        if (o.x[now]) { x.x[now] = 1; delete o.x[now]; } else if (ticked(o, from)) from = plus(from, 1);
+        o.e = from; o.c = x.c;
+        while (x.d < from) x.d = x.r ? plus(x.d, x.r === 'week' ? 7 : 1) : from;
+        o = null;
+      }
+      if (o) { x.x = o.x || {}; p.t[was] = x; } else p.t[uid()] = x;
+    });
+    if (was) { f.hidden = true; edit = ''; draw(); one('#dadd').focus({ preventScroll: true }); return; }
+    draw();
+    e.t.value = e.h.value = e.r.value = '';
+    page.say(said, 'Added' + (x.d === drawn ? '.' : ' for ' + name(x.d) + '.'), 'ok');
+    e.t.focus();
+  }
+  function tick(k, on) {
+    var now = workday(), id = k.slice(2), x = items(drawn).filter(function (y) { return y.k === k; })[0], day = drawn > now && !(x && x.rep) ? now : drawn;
+    if (k.charAt(0) === 's') {
+      page.again();
+      if (on) { S.done[page.own(id)] = day === now ? Date.now() : noon(day).getTime(); delete S.later[page.own(id)]; } else delete S.done[page.own(id)];
+      page.save();
+    } else change(function (p) { var t = p.t[id]; if (!t) return; t.x = t.x || {}; if (on) t.x[day] = 1; else if (x) delete t.x[x.done]; t.c = Date.now(); });
+    draw();
+    var box = one('input[data-k="' + k + '"]', root);
+    if (box) box.focus({ preventScroll: true });
+  }
+  root.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'), t = b && b.dataset, now = workday(), r, v;
+    if (ev.target.id === 'dpick' && ev.target.showPicker) { try { ev.target.showPicker(); } catch (e) {  } }
+    if (!b) return;
+    if (t.flip) flip(t.flip);
+    else if (t.step) { shown = plus(drawn, +t.step); if (shown === now) shown = ''; draw(); }
+    else if (b.id === 'dtoday') { shown = ''; draw(); }
+    else if (t.here === '?') { other = true; draw(); see(one('#where'), one('#dplace')); }
+    else if (t.here || b.id === 'dthere') {
+      if (Date.now() - moved < 1200) return;
+      v = t.here || one('#dplace').value.trim();
+      if (!v) { one('#dplace').setAttribute('aria-invalid', 'true'); one('#dplace').focus(); return; }
+      other = false; moved = Date.now(); add(now, v, clockOf()); shown = ''; draw();
+    } else if (t.leave) {
+      r = running();
+      if (!r || Date.now() - moved < 1200) return;
+      v = r.d === now ? clockOf() : one('#dleft').value;
+      if (!v) { one('#dleft').setAttribute('aria-invalid', 'true'); one('#dleft').focus(); return; }
+      change(function (p) { visitOf(p, r.d, r.v.i).z = v; });
+      if (r.d === now) { fresh = r.v.i; moved = Date.now(); }
+      draw();
+      if (r.d === now) { v = one('#dvisits details[open]'); see(v, v && one('textarea', v)); }
+    } else if (b.id === 'dvisit') { which = true; draw(); see(one('#dwhich')); }
+    else if (t.was === '?') { whichOther = true; draw(); see(one('#dwhich'), one('#dwhich input')); }
+    else if (t.was || t.ok) {
+      v = t.was || one('#dwhich input').value.trim();
+      if (!v) { one('#dwhich input').setAttribute('aria-invalid', 'true'); one('#dwhich input').focus(); return; }
+      which = whichOther = false; fresh = add(drawn, v, ''); draw();
+      v = one('#dvisits details[open]'); see(v, v && one('input', v));
+    } else if (t.drop) {
+      if (!t.sure) { t.sure = '1'; b.textContent = 'Press once more, and it is out'; return; }
+      v = b.closest('details').dataset.i;
+      change(function (p) { var d = touch(p, drawn); d.v = d.v.filter(function (x) { return x.i !== v; }); });
+      draw(); one('#dvisit').focus({ preventScroll: true });
+    } else if (b.id === 'dadd') form('');
+    else if (b.id === 'dshut') { one('#dform').hidden = true; edit = ''; one('#dadd').focus({ preventScroll: true }); }
+    else if (b.id === 'dgone') {
+      change(function (p) {
+        var o = p.t[edit], from;
+        if (!o) return;
+        if (!o.r || !Object.keys(o.x || {}).length) { p.t[edit] = { gone: 1, c: Date.now() }; return; }
+        from = due(o, drawn > now ? drawn : now);
+        o.e = ticked(o, from) ? plus(from, 1) : from; o.c = Date.now();
+      });
+      one('#dform').hidden = true; edit = ''; draw();
+    } else if (b.classList.contains('tx')) { if (t.k.charAt(0) === 's') page.open(t.k.slice(2)); else form(t.k.slice(2)); }
+    else if (b.id === 'dall') {
+      page.again(); undo = [];
+      page.mine().forEach(function (s) { if (s.day < now && !S.done[page.own(s.k)]) { S.done[page.own(s.k)] = noon(s.day).getTime(); undo.push(s.k); } });
+      page.save(); draw();
+    } else if (b.id === 'dback') { page.again(); undo.forEach(function (k) { delete S.done[page.own(k)]; }); undo = []; page.save(); draw(); }
+    else if (t.open) { shown = t.open === now ? '' : t.open; flip('dday'); window.scrollTo(0, 0); }
+    else if (b.id === 'csave') saveCopy();
+    else if (b.id === 'cload') one('#cfile').click();
+  });
+  root.addEventListener('submit', function (ev) { ev.preventDefault(); saveTask(); });
+  root.addEventListener('change', function (ev) {
+    var i = ev.target, v, box;
+    if (i.type === 'checkbox') tick(i.dataset.k, i.checked);
+    else if (i.id === 'dpick') { shown = !i.value || i.value === workday() ? '' : i.value; draw(); }
+    else if (i.dataset.quick && i.value) {
+      box = one('textarea', i.closest('details')); v = box.value.replace(/\s+$/, '');
+      box.value = (v ? v + '\n' : '') + i.value + '.'; i.value = '';
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    } else if (i.id === 'rmonth' || i.id === 'rplace') records();
+    else if (i.id === 'cfile' && i.files[0]) loadCopy(i.files[0]);
+  });
+  root.addEventListener('input', function (ev) {
+    var i = ev.target, id;
+    if (i.id === 'dnews') { change(function (p) { touch(p, drawn).u = i.value; }); light(); }
+    else if (i.dataset.v) { id = i.closest('details').dataset.i; change(function (p) { visitOf(p, drawn, id)[i.dataset.v] = i.value; }); light(); }
+    else if (i.id === 'rword') records();
+    i.removeAttribute('aria-invalid');
+  });
+  window.addEventListener('storage', function (ev) { if (ev.key === KEY) back(); });
+  function back() {
+    read();
+    if (!one('#my').classList.contains('on') || !who) return;
+    if (!one('#drec').hidden) { if (document.activeElement !== one('#rword')) records(); return; }
+    if ((shown || workday()) !== drawn || !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) draw(); else light();
+  }
+  if (!page.sends) all('.text[data-how="copy"]', root).forEach(function (b) { b.classList.add('red'); });
+
+  return {
+    open: function () { read(); shown = ''; flip('dday'); },
+    late: function () { var now = workday(); return page.mine().filter(function (s) { return s.day < now && !S.done[page.own(s.k)]; }).length; },
+    back: back,
+    before: function () { one('#dbefore').open = true; one('#dbefore').scrollIntoView({ block: 'start' }); },
+    sent: function () { var h = hash(report(drawn)); change(function (p) { (p.d[drawn] = p.d[drawn] || {}).s = { at: Date.now(), h: h }; }); light(); }
+  };
+}
+
+
 function start(D, source) {
   'use strict';
   var KEY = 'training-pages-v1', MOST = 10;
@@ -320,6 +788,14 @@ function start(D, source) {
   window.addEventListener('hashchange', function () { if (linked()) { at = ''; until = ''; view('now', true); } });
   function own(k) { return S.who + ' ' + k; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); stored = true; } catch (e) { stored = false; } }
+  function again() {
+    var t = null;
+    if (!stored) return;
+    try { t = JSON.parse(localStorage.getItem(KEY)); } catch (e) { return; }
+    if (!t || typeof t !== 'object') return;
+    ['done', 'later', 'text', 'held', 'sent'].forEach(function (k) { if (t[k] && typeof t[k] === 'object') S[k] = t[k]; });
+    S.read = S.read || t.read; S.my = S.my || t.my;
+  }
   var pdf = new File(['%PDF-1.4'], 'a.pdf', { type: 'application/pdf' });
   var canFiles = false, canText = typeof navigator.share === 'function';
   try { canFiles = canText && !!navigator.canShare && navigator.canShare({ files: [pdf] }); } catch (e) { canFiles = false; }
@@ -452,7 +928,7 @@ function start(D, source) {
   }
   function sent(part) {
     var el = part.closest('.step');
-    if (!el) return;
+    if (!el) { if (part.id === 'dreport') my.sent(); return; }
     var k = el.dataset.key;
     S.sent[own(k)] = S.sent[own(k)] || {}; S.sent[own(k)][part.dataset.act] = 1; save(); marks(el);
   }
@@ -470,7 +946,11 @@ function start(D, source) {
     one('#who').hidden = !!S.who;
     var fresh = !!S.who && !at && !until && !mine().some(function (x) { return S.done[own(x.k)]; });
     one('#hello').hidden = !fresh;
-    one('#news').hidden = !S.who || fresh || !!S.read || !!at;
+    one('#news2').hidden = !S.who || fresh || !!S.my || !!at;
+    one('#news').hidden = !S.who || fresh || !S.my || !!S.read || !!at;
+    var old = S.who && !at ? my.late() : 0;
+    one('#catch').hidden = old < 2;
+    one('#catch b').textContent = old + ' steps from the days before are still open.';
     if (fresh) one('#hello h2').textContent = 'Assalam o Alaikum ' + D.people[S.who];
     one('#change').hidden = !S.who;
     one('.after').innerHTML = '';
@@ -554,6 +1034,7 @@ function start(D, source) {
   function view(id, focus) {
     all('.view').forEach(function (v) { v.classList.toggle('on', v.id === id); });
     if (id === 'train') { jobs(); if (!S.read) { S.read = 1; save(); } }
+    if (id === 'my') { if (!S.my) { S.my = 1; save(); } my.open(); }
     all('.tabs button').forEach(function (b) { if (b.dataset.view === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (id === 'now') show(focus); else if (id === 'week') week();
     pickBar();
@@ -564,7 +1045,7 @@ function start(D, source) {
     var ids = picked(), bar = one('#pick'), on = ids.length > 0 && one('#share').classList.contains('on');
     bar.hidden = !on;
     document.body.classList.toggle('picking', on);
-    all('.chips button').forEach(function (b) {
+    all('#share .chips button').forEach(function (b) {
       var set = b.dataset.set.split(' ');
       b.setAttribute('aria-pressed', String(set.every(function (x) { return ids.indexOf(x) >= 0; })));
     });
@@ -606,9 +1087,11 @@ function start(D, source) {
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('button');
     if (!b || b.disabled) return;
+    again();
     var el = b.closest('.step'), part = b.closest('.part'), said = part && one('.said', part);
     if (b.dataset.who) { S.who = b.dataset.who; at = ''; until = ''; save(); show(true); return; }
     if (b.id === 'change') { S.who = ''; at = ''; until = ''; save(); view('now', false); window.scrollTo(0, 0); return; }
+    if (b.id === 'tolate') { view('my', false); my.before(); return; }
     if (b.dataset.view) { if (b.dataset.view === 'now') at = ''; view(b.dataset.view, true); return; }
     if (b.dataset.go) { at = b.dataset.go; view('now', true); return; }
     if (b.classList.contains('ahead')) { until = b.dataset.day; at = ''; show(true); return; }
@@ -677,6 +1160,7 @@ function start(D, source) {
     var i = ev.target;
     if (i.closest('.units')) {
       var day = i.closest('.step').dataset.day;
+      again();
       S.held[day] = S.held[day] || {}; S.held[day][i.dataset.unit] = parseInt(i.value, 10); save();
       all('.units input', i.closest('.step')).forEach(function (x) { x.removeAttribute('aria-invalid'); });
       fillStep(i.closest('.step'));
@@ -685,17 +1169,22 @@ function start(D, source) {
   document.addEventListener('input', function (ev) {
     var i = ev.target, el = i.closest('.step');
     if (!el || !i.dataset.f) return;
+    again();
     S.text[el.dataset.key + ':' + i.dataset.f] = i.value; i.removeAttribute('aria-invalid'); save(); fillStep(el);
   });
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && one('#now').classList.contains('on') && S.who && !at) { var shown = one('.rest.on'); if (shown) show(false); }
-  });
+  function awake() {
+    again();
+    if (one('#my').classList.contains('on')) my.back();
+    else if (one('#now').classList.contains('on') && S.who && !at) { var el = one('.step.on'); if (one('.rest.on') || (el && S.done[own(el.dataset.key)])) show(false); }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') awake(); });
+  window.addEventListener('storage', function (ev) { if (ev.key === KEY) awake(); });
   all('.step').forEach(function (el) {
     var k = el.dataset.key;
     all('.fields input', el).forEach(function (i) { var v = S.text[k + ':' + i.dataset.f]; if (v) i.value = v; });
     all('.units input', el).forEach(function (i) { var h = S.held[el.dataset.day]; if (h && h[i.dataset.unit] === parseInt(i.value, 10)) i.checked = true; });
   });
-  all('.chips button').forEach(function (b) { if (b.dataset.from && today() >= b.dataset.from) b.dataset.set = b.dataset.later; });
+  all('#share .chips button').forEach(function (b) { if (b.dataset.from && today() >= b.dataset.from) b.dataset.set = b.dataset.later; });
   one('#keepall').hidden = !source.all;
   if (!canText) all('.text[data-how="send"]').forEach(function (b) { b.hidden = true; });
   else if (phone) all('.row').forEach(function (r) { var s = one('.text[data-how="send"]', r), c = one('.text[data-how="copy"]', r); if (s && c) { c.classList.remove('go'); s.classList.add('go'); } });
@@ -705,6 +1194,8 @@ function start(D, source) {
   all('.one').forEach(function (b) { b.textContent = shares ? 'Share' : 'Save'; });
   all('.sharehow').forEach(function (p) { p.textContent = !shares ? D.how.computer : p.dataset.n === '1' ? D.how.single : D.how.phone; });
   document.documentElement.classList.add('js');
+  var my = myDay(D, S, { one: one, all: all, esc: esc, two: two, mine: mine, own: own, again: again, save: save, say: say, saveFiles: saveFiles, phone: phone, sends: phone && canText,
+    open: function (k) { at = k; view('now', true); } });
   view('now', false);
 }
 
