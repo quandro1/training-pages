@@ -106,7 +106,10 @@ html:not(.js) .jsonly, html:not(.js) .trained { display: none; }
 .when { font-size: 19px; font-weight: 700; color: var(--red); margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
 .when span { font-weight: 400; font-size: 17px; color: var(--mid); }
 .what { margin-top: 12px; }
-.past { background: #fdf8ec; border: 1px solid #e2cb98; border-radius: 10px; padding: 9px 13px; margin: 0 0 16px; color: var(--wait); font-weight: 600; font-size: 16px; }
+.when b { font-weight: inherit; }
+.when i { font-style: normal; }
+.past { background: #fdf8ec; border: 1px solid #e2cb98; border-radius: 10px; padding: 11px 14px 13px; margin-top: 12px; font-size: 16px; }
+.past button { margin-top: 10px; }
 .note { background: #fdf8ec; border: 1px solid #e2cb98; border-radius: 10px; padding: 11px 14px; margin-top: 16px; }
 .pts { margin-top: 12px; padding-left: 22px; }
 .pts li { padding: 3px 0 3px 2px; }
@@ -121,6 +124,8 @@ html:not(.js) .jsonly, html:not(.js) .trained { display: none; }
 .fin svg { width: 24px; height: 24px; stroke-width: 2.6; }
 .say { margin-top: 16px; padding: 11px 14px; background: var(--bg); border-radius: 10px; }
 .say b { font-weight: 600; font-size: 18px; }
+.aloud { display: block; margin: 6px 0; padding: 8px 12px 9px; background: var(--bg); border-radius: 10px; font-weight: 600; font-size: 18px; }      
+.aloud i { display: block; font-style: normal; font-weight: 400; font-size: 17px; }
 .take { margin-top: 14px; }
 .why { margin-top: 18px; color: var(--mid); }
 .part { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
@@ -138,6 +143,9 @@ html:not(.js) .jsonly, html:not(.js) .trained { display: none; }
 .said.ok { color: var(--ok); font-weight: 600; }
 .said.bad { color: var(--deep); font-weight: 600; }
 .act { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 26px; }
+.step .act, #dayend .act { display: flex; flex-wrap: wrap; }          
+.step .done { flex: 1; }
+#dayend .act button { flex: 1 1 240px; }
 html:not(.js) .act, html:not(.js) .row, html:not(.js) .more, html:not(.js) .units, html:not(.js) .fields, html:not(.js) .open { display: none; }
 
 
@@ -176,11 +184,21 @@ input[aria-invalid=true] { border-color: var(--red); box-shadow: 0 0 0 1px var(-
 
 .after { padding: 6px 4px 0; }
 .after h3 { margin: 18px 0 4px; font-size: 18px; }
+.after #tickall, .after .said { margin-top: 12px; }
 .list { list-style: none; }
 .list li { border-bottom: 1px solid var(--line); }
-.list button { display: grid; grid-template-columns: 92px 1fr 24px; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 11px 2px; font-weight: 400; }
-.list button:hover { background: #e9ebee; }
+.list [data-go] { display: grid; grid-template-columns: 92px 1fr 24px; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 11px 2px; font-weight: 400; }
+.list [data-go]:hover { background: #e9ebee; }
+.list li.two { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.list .two [data-go] { grid-template-columns: 84px 1fr; }
 .list time { font-weight: 700; font-size: 15.5px; }
+.list small { display: block; font-size: 15.5px; line-height: 1.4; color: var(--mid); }
+#still { margin: 0 0 16px; }
+#still li { border-bottom-color: #e2cb98; }
+#still li:last-child { border-bottom: 0; }
+#still .two [data-go] { grid-template-columns: 1fr; padding: 8px 0; }
+#still small b { font-weight: 600; color: var(--ink); }
+#still [data-go]:hover { background: #f6ecd2; }
 .list .ok { width: 22px; height: 22px; color: var(--ok); stroke-width: 2.6; }
 .list .was { color: var(--mid); }
 .dayhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -364,6 +382,7 @@ dialog .low { display: flex; justify-content: center; padding: 0 12px 28px; }
   .row.wide { grid-template-columns: auto auto; justify-content: start; }
   .row.two { grid-template-columns: auto auto; justify-content: start; }
   .act { grid-template-columns: auto auto; justify-content: start; }
+  .step .done { flex: none; }
   .top img { height: 48px; }
   .fields.days { grid-template-columns: repeat(6, 1fr); }
   .tabs button { flex-direction: row; gap: 9px; font-size: 15.5px; min-height: 60px; }
@@ -509,7 +528,7 @@ form > .ticks2 + .row { margin-top: 12px; }
 <body>
 <script>document.documentElement.className = "js bare";</script>
 <noscript><p>Please open this page in Chrome or Safari.</p></noscript>
-<div class="wrap"><div class="ask" id="load" data-page="pbfce2c54b6b17da2d3d605d2"><h2>One moment</h2><p class="what">The page is being opened.</p></div></div>
+<div class="wrap"><div class="ask" id="load" data-page="pf7cb112d0aaa29a373a917f6"><h2>One moment</h2><p class="what">The page is being opened.</p></div></div>
 <div id="app"></div>
 <script>
 
@@ -1237,7 +1256,7 @@ function team(D, source) {
     lcopy: function () { navigator.clipboard.writeText(fresh.text).then(function () { one('.said', main).className = 'said ok'; one('.said', main).textContent = 'Copied. Now put it into your chat with ' + fresh.n + '.'; }, function () { var r = document.createRange(); r.selectNodeContents(one('#ltext')); getSelection().removeAllRanges(); getSelection().addRange(r); one('.said', main).textContent = 'Press long on the text and choose "Copy".'; }); },
     bad: function () { go('bad'); }, retry: function () { R.retry(); }, forget: function (b) { R.forget(b.dataset.e); },
     outask: function () { set({ out: 1 }); }, outno: function () { set({ out: 0 }); }, signout: function () { leave(); R.signOut(); V = { v: 'today' }; last = ''; draw(); },
-    signin: function (f) { enter(f.elements.code.value, f); }, ostay: function () { V = { v: 'today' }; history.replaceState(V, ''); last = ''; draw(); }, oagain: function () { V.busy = 1; draw(); enter(code); }
+    signin: function (f) { enter(f.elements.code.value, f); }, ostay: function () { V = { v: 'today' }; history.replaceState(V, ''); last = ''; draw(); opened(); R.sync(); }, oagain: function () { V.busy = 1; draw(); enter(code); }
   };
   function leave() { try { localStorage.removeItem(DRAFT); localStorage.removeItem(SKIP); } catch (e) {  } F = {}; fresh = null; }
   function enter(code, form) {
