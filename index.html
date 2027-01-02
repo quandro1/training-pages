@@ -392,7 +392,7 @@ dialog .low { display: flex; justify-content: center; padding: 0 12px 28px; }
 </head>
 <body>
 <noscript><p>Please open this page in Chrome or Safari.</p></noscript>
-<div class="wrap"><div class="ask" id="load" data-page="p9c720e54c995ed69629680d7"><h2>One moment</h2><p class="what">The page is being opened.</p></div></div>
+<div class="wrap"><div class="ask" id="load" data-page="p28ffa54a2068e705657d3fb5"><h2>One moment</h2><p class="what">The page is being opened.</p></div></div>
 <div id="app"></div>
 <script>
 
@@ -1610,12 +1610,13 @@ function start(D, source) {
     if (focus && id !== 'now') { window.scrollTo(0, 0); var h = one('#' + id + ' h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   function picked() { return all('#share input:checked').map(function (i) { return i.value; }); }
+  function ofUnit(b) { return (b.dataset.from && today() >= b.dataset.from ? b.dataset.later : b.dataset.set).split(' '); }
   function pickBar() {
     var ids = picked(), bar = one('#pick'), on = ids.length > 0 && one('#share').classList.contains('on');
     bar.hidden = !on;
     document.body.classList.toggle('picking', on);
     all('#share .chips button').forEach(function (b) {
-      var set = b.dataset.set.split(' ');
+      var set = ofUnit(b);
       b.setAttribute('aria-pressed', String(set.every(function (x) { return ids.indexOf(x) >= 0; })));
     });
     if (!on) return;
@@ -1713,7 +1714,7 @@ function start(D, source) {
       return;
     }
     if (b.dataset.set) {
-      var set = b.dataset.set.split(' '), on = b.getAttribute('aria-pressed') === 'true';
+      var set = ofUnit(b), on = b.getAttribute('aria-pressed') === 'true';
       all('#share input').forEach(function (i) { if (set.indexOf(i.value) >= 0) i.checked = !on; });
       say(one('#pick .said'), ''); pickBar(); return;
     }
@@ -1783,7 +1784,6 @@ function start(D, source) {
   }, 60000);
   window.addEventListener('storage', function (ev) { if (ev.key === KEY) awake(); });
   stood();
-  all('#share .chips button').forEach(function (b) { if (b.dataset.from && today() >= b.dataset.from) b.dataset.set = b.dataset.later; });
   one('#keepall').hidden = !source.all;
   if (!canText) all('.text[data-how="send"]').forEach(function (b) { b.hidden = true; });
   else if (phone) all('.row').forEach(function (r) { var s = one('.text[data-how="send"]', r), c = one('.text[data-how="copy"]', r); if (s && c) { c.classList.remove('go'); s.classList.add('go'); } });
